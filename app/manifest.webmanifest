@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Matematik Cilik Set 1",
+  "short_name": "Matematik Cilik",
+  "description": "4 game matematik untuk kanak-kanak: Pulau Nombor, Roket Angka, Arked Pintar dan Cara Kira Laju.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#ffd23f",
+  "theme_color": "#ff9a3d",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

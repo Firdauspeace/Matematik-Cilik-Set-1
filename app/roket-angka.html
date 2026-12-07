@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#151b3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Roket Angka</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="app.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: space track on the left where the rocket climbs planet stops; mission card on the right. Single dark "outer space" look by choice. */
+:root{
+  --space:#151b3d; --space-deep:#0c1131; --panel:#1f2758; --line:#36428a;
+  --ink:#f4f2ff; --muted:#aeb4e0;
+  --flame:#ff8a3d; --sun:#ffd23f; --good:#4fd18b; --bad:#ff5d73;
+  --f-display:"Baloo 2","Comic Sans MS",system-ui,sans-serif;
+  --f-body:"Nunito",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+/* Saiz asas besar & ikut skrin: fon ~18px, tab/desktop ~22px */
+html{font-size:clamp(18px, 1.6vw + 12px, 24px); -webkit-text-size-adjust:100%}
+html,body{min-height:100%}
+body{
+  margin:0; min-height:100vh; min-height:100dvh;
+  background-color:var(--space); color:var(--ink); font-family:var(--f-body); font-size:1rem;
+  touch-action:manipulation; overscroll-behavior-y:none; -webkit-touch-callout:none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 8%, rgba(255,255,255,.7) 50%, transparent 51%),
+    radial-gradient(2px 2px at 82% 62%, rgba(255,210,63,.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 35% 74%, rgba(255,255,255,.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 52% 40%, rgba(255,255,255,.5) 50%, transparent 51%);
+  background-size:280px 280px;
+}
+.app{max-width:1100px; margin:0 auto; min-height:100vh; min-height:100dvh;
+  padding-top:max(14px, env(safe-area-inset-top,0px)); padding-bottom:max(20px, env(safe-area-inset-bottom,0px));
+  padding-left:max(14px, env(safe-area-inset-left,0px)); padding-right:max(14px, env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; gap:14px}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+h1{font-family:var(--f-display); font-weight:800; font-size:clamp(1.7rem,7vw,2.8rem); margin:0; line-height:1}
+h1 span{color:var(--sun)}
+.icon-btn{font:800 .9rem var(--f-body); color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:999px;
+  padding:10px 16px; min-height:48px; cursor:pointer; white-space:nowrap; flex:none; text-decoration:none; display:inline-flex; align-items:center}
+:focus-visible{outline:3px solid var(--sun); outline-offset:3px}
+
+.game{flex:1; display:grid; grid-template-columns:128px minmax(0,1fr); gap:16px; min-height:560px}
+
+/* Track */
+.track{position:relative; border-radius:22px; border:2px solid var(--line);
+  background:linear-gradient(to top, rgba(63,167,255,.22), transparent 28%), var(--space-deep); overflow:hidden}
+.track-inner{position:absolute; inset:50px 0 44px}
+.track-inner::before{content:""; position:absolute; left:28%; top:0; bottom:0; border-left:2px dashed var(--line)}
+.stop{position:absolute; left:0; width:56%; bottom:calc(var(--p)*100%); transform:translateY(50%);
+  display:flex; flex-direction:column; align-items:center; gap:2px}
+.planet{width:30px; height:30px; border-radius:50%; background:var(--c); box-shadow:inset -5px -4px 0 rgba(0,0,0,.28); position:relative}
+.planet.ring::after{content:""; position:absolute; left:-8px; right:-8px; top:12px; height:7px; border-radius:50%; border:2px solid #e9cf8f; transform:rotate(-14deg)}
+.stop small{font-size:.74rem; font-weight:800; color:var(--muted)}
+.stop.reached small{color:var(--sun)}
+.rocket{position:absolute; left:74%; bottom:calc(var(--p,0)*100%); width:44px; transform:translate(-50%,50%);
+  transition:bottom .9s cubic-bezier(.3,1.35,.5,1); z-index:2}
+.rocket svg{display:block; width:100%; height:auto; overflow:visible}
+.flame{transform-origin:20px 54px; animation:flick .18s infinite alternate}
+@keyframes flick{from{transform:scaleY(.8)} to{transform:scaleY(1.15)}}
+
+/* Card */
+.card{background:var(--panel); border:2px solid var(--line); border-radius:24px; padding:clamp(18px,4vw,34px); min-width:0; display:flex; flex-direction:column}
+.screen{display:flex; flex-direction:column; gap:18px; flex:1}
+[hidden]{display:none !important}
+h2{font-family:var(--f-display); font-weight:800; font-size:clamp(1.7rem,6vw,2.3rem); line-height:1.1; margin:0; text-wrap:balance}
+p{margin:0; line-height:1.55; max-width:60ch}
+.rules{margin:0; padding-left:1.2em; line-height:1.7; color:var(--muted)}
+.rules b{color:var(--ink)}
+.label{font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:800}
+.ages{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px}
+.age{text-align:left; cursor:pointer; color:var(--ink); background:var(--space-deep); border:3px solid var(--line); border-radius:18px;
+  padding:18px 18px; min-height:96px; box-shadow:0 5px 0 var(--line); display:flex; flex-direction:column; gap:4px; font-family:var(--f-body)}
+.age:hover{border-color:var(--sun)}
+.age:active{transform:translateY(3px); box-shadow:0 2px 0 var(--line)}
+.age strong{font:800 1.7rem/1 var(--f-display); color:var(--sun)}
+.age span{font-size:.92rem; color:var(--muted); font-weight:600}
+.age em{font-style:normal; font-size:.85rem; font-weight:800}
+
+.hud{display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; font-weight:800; font-size:1.05rem}
+.fuel{display:flex; align-items:center; gap:7px}
+.fuel i{width:18px; height:28px; border-radius:8px 8px 5px 5px; background:var(--flame)}
+.fuel i.empty{background:transparent; border:2px solid var(--line)}
+.stars{color:var(--sun); font-variant-numeric:tabular-nums; font-size:1.2rem}
+.question{font-family:var(--f-display); font-weight:800; font-size:clamp(2.3rem,10.5vw,5.2rem); text-align:center;
+  margin:14px 0 6px; line-height:1.05; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.opts{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.opt{position:relative; font:800 clamp(1.8rem,8vw,2.5rem)/1 var(--f-display); padding:26px 8px; min-height:92px; border-radius:20px; cursor:pointer;
+  border:3px solid var(--line); background:var(--space-deep); color:var(--ink); box-shadow:0 6px 0 var(--line);
+  font-variant-numeric:tabular-nums; transition:transform .08s}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt:active:not(:disabled){transform:translateY(3px); box-shadow:0 2px 0 var(--line)}
+.opt .k{position:absolute; top:7px; left:12px; font:800 .75rem var(--f-body); color:var(--muted)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--good); border-color:var(--good); color:#06261a; box-shadow:0 6px 0 #2b9a60}
+.opt.wrong{background:var(--bad); border-color:var(--bad); color:#2b0611; box-shadow:0 6px 0 #b83a4c}
+.opt.right .k,.opt.wrong .k{color:inherit}
+.feedback{min-height:3.6em; font-weight:800; font-size:1.15rem; text-align:center; line-height:1.4; margin:0 auto}
+.feedback.good{color:var(--good)}
+.feedback.bad{color:var(--bad)}
+.feedback .fact{display:block; color:var(--ink); font-weight:600; margin-top:4px}
+.row{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+.btn{font:800 1.3rem var(--f-display); cursor:pointer; border-radius:18px; padding:16px 28px; min-height:60px; border:0;
+  background:var(--sun); color:#2a1d00; box-shadow:0 6px 0 #c99a10}
+.btn:active{transform:translateY(3px); box-shadow:0 2px 0 #c99a10}
+.btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line); box-shadow:none}
+.big-stars{font:800 clamp(2.8rem,11vw,4rem)/1 var(--f-display); color:var(--sun); text-align:center; font-variant-numeric:tabular-nums}
+.center{text-align:center; margin:0 auto}
+
+/* Fon (potret) */
+@media (max-width:560px){
+  .game{grid-template-columns:84px minmax(0,1fr); min-height:calc(100dvh - 96px); gap:10px}
+  .stop small{font-size:.62rem}
+  .planet{width:22px; height:22px}
+  .planet.ring::after{top:8px}
+  .rocket{width:32px}
+  .opts{gap:10px}
+  .card{padding:16px}
+}
+/* Fon (landskap) / skrin rendah */
+@media (max-height:520px){
+  .app{gap:8px; padding-top:max(8px, env(safe-area-inset-top,0px))}
+  h1{font-size:1.6rem}
+  .game{min-height:0; grid-template-columns:100px minmax(0,1fr); gap:10px}
+  .track{min-height:calc(100dvh - 70px)}
+  .track-inner{inset:30px 0 26px}
+  .card{padding:12px 18px}
+  .screen{gap:8px}
+  .question{font-size:clamp(2rem,10vh,3rem); margin:2px 0}
+  .opts{gap:8px}
+  .opt{padding:12px 6px; min-height:56px; font-size:clamp(1.4rem,8vh,2rem)}
+  .feedback{min-height:1.6em; font-size:1rem}
+  .hud{font-size:.95rem}
+  .rules{line-height:1.45; font-size:.9rem}
+  .age{min-height:72px; padding:10px 14px}
+  .btn{padding:10px 22px; min-height:48px}
+  .icon-btn{padding:6px 14px; min-height:40px}
+}
+/* Peranti sentuh: tiada papan kekunci */
+@media (pointer:coarse){
+  .kbd,.opt .k{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .rocket{transition:none} .flame{animation:none}
+}
+</style>
+<!-- © 2026 Firdauspeace · Hak cipta terpelihara. Dilarang menyalin atau menjual semula tanpa izin. -->
+<meta name="author" content="Firdauspeace">
+<meta name="copyright" content="© 2026 Firdauspeace · Hak cipta terpelihara">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="icon-btn" href="./" aria-label="Semua game">🏠</a>
+    <h1>Roket <span>Angka</span></h1>
+    <button class="icon-btn" id="mute" type="button" aria-pressed="false">Bunyi: Hidup</button>
+  </header>
+
+  <main class="game">
+    <aside class="track" aria-label="Perjalanan roket">
+      <div class="track-inner" id="track">
+        <div class="rocket" id="rocket" style="--p:0">
+          <svg viewBox="0 0 40 72" aria-hidden="true">
+            <path class="flame" d="M13 54 Q20 74 27 54 Z" fill="#ffd23f"/>
+            <path class="flame" d="M16 54 Q20 66 24 54 Z" fill="#ff8a3d"/>
+            <path d="M20 2 C31 12 32 30 30 54 H10 C8 30 9 12 20 2Z" fill="#f4f2ff"/>
+            <path d="M10 38 L2 56 L10 52Z M30 38 L38 56 L30 52Z" fill="#ff5d73"/>
+            <path d="M20 2 C26 7 28.5 12 29.6 16 H10.4 C11.5 12 14 7 20 2Z" fill="#ff5d73"/>
+            <circle cx="20" cy="27" r="6" fill="#3fa7ff" stroke="#36428a" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </aside>
+
+    <section class="card">
+      <!-- Start -->
+      <div class="screen" id="screen-start">
+        <h2>Bantu roket terbang sampai ke Neptun!</h2>
+        <ul class="rules">
+          <li>Jawab soalan matematik. <b>Betul = roket naik.</b></li>
+          <li>Jawab dalam 6 saat dapat <b>2 bintang</b>. Lambat sikit pun dapat 1.</li>
+          <li>Salah jawab, minyak roket berkurang. Ada <b>3 tangki</b> sahaja.</li>
+          <li class="kbd">Boleh guna papan kekunci: tekan <b>1, 2, 3, 4</b>.</li>
+        </ul>
+        <div class="label">Pilih umur kamu</div>
+        <div class="ages" id="ages"></div>
+      </div>
+
+      <!-- Play -->
+      <div class="screen" id="screen-play" hidden>
+        <div class="hud">
+          <span id="qnum">Soalan 1</span>
+          <span class="fuel" id="fuel" aria-label="Minyak"></span>
+          <span class="stars" id="stars">★ 0</span>
+        </div>
+        <div class="question" id="question" aria-live="polite">7 × 8 = ?</div>
+        <div class="opts" id="opts"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="row" id="next-row" hidden><button class="btn" id="next" type="button">Terus terbang</button></div>
+      </div>
+
+      <!-- End -->
+      <div class="screen" id="screen-end" hidden>
+        <h2 id="end-title" class="center">Misi berjaya!</h2>
+        <div class="big-stars" id="end-stars">★ 0</div>
+        <p id="end-text" class="center"></p>
+        <p id="end-best" class="center label"></p>
+        <div class="row">
+          <button class="btn" id="again" type="button">Main lagi</button>
+          <button class="btn ghost" id="change" type="button">Tukar umur</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// GEN-START
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
+const add=(a,b)=>({q:`${a} + ${b}`,a:a+b,near:[a+b+10,a+b-10]});
+const sub=(a,b)=>({q:`${a} − ${b}`,a:a-b,near:[a-b+10,a+b]});
+const mul=(a,b)=>({q:`${a} × ${b}`,a:a*b,near:[a*(b+1),a*(b-1),(a+1)*b]});
+const div=(b,ans)=>({q:`${b*ans} ÷ ${b}`,a:ans,near:[ans+1,ans-1,b]});
+const GEN={
+  8:[()=>add(rnd(5,40),rnd(2,30)), ()=>{const a=rnd(10,50);return sub(a,rnd(1,a))}, ()=>mul(rnd(2,5),rnd(1,10))],
+  9:[()=>{const a=rnd(20,90);return add(a,rnd(5,100-a))}, ()=>{const a=rnd(30,100);return sub(a,rnd(5,a))},
+     ()=>mul(rnd(2,9),rnd(2,10)), ()=>div(rnd(2,5),rnd(2,10))],
+  10:[()=>add(rnd(100,600),rnd(50,399)), ()=>{const a=rnd(200,999);return sub(a,rnd(50,a))},
+      ()=>mul(rnd(3,12),rnd(3,12)), ()=>div(rnd(2,12),rnd(2,12))]
+};
+function makeQuestion(age){
+  const g=pick(GEN[age])();
+  const opts=new Set([g.a]);
+  for(const v of shuffle(g.near.slice())) if(opts.size<4 && v>=0) opts.add(v);
+  const deltas=[1,2,3,10,-1,-2,-3,-10];
+  while(opts.size<4){const v=g.a+pick(deltas)*rnd(1,2); if(v>=0) opts.add(v)}
+  return {q:g.q,a:g.a,opts:shuffle([...opts])};
+}
+// GEN-END
+
+const $=s=>document.querySelector(s);
+const GOAL=10, FAST_MS=6000;
+const STOPS=[
+  {n:'Bumi',c:'#3fa7ff'},
+  {n:'Bulan',c:'#d9d6cf',fact:'Bulan jauhnya kira-kira 384,400 km dari Bumi.'},
+  {n:'Marikh',c:'#e0603a',fact:'Marikh digelar Planet Merah sebab tanahnya ada karat besi.'},
+  {n:'Musytari',c:'#d8a274',fact:'Musytari planet paling besar. Lebih 1,300 Bumi boleh muat di dalamnya!'},
+  {n:'Zuhal',c:'#e9cf8f',ring:true,fact:'Cincin Zuhal diperbuat daripada ketulan ais dan batu.'},
+  {n:'Neptun',c:'#4a6cff',fact:'Neptun planet paling jauh dan anginnya paling laju.'}
+];
+const AGES=[
+  {age:8,desc:'Tambah, tolak, sifir 2 hingga 5'},
+  {age:9,desc:'Nombor hingga 100, sifir 2 hingga 9, bahagi mudah'},
+  {age:10,desc:'Nombor ratusan, sifir hingga 12, bahagi'}
+];
+
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+const best=age=>+(store.get('roket-best-'+age)||0);
+
+let muted=store.get('roket-muted')==='1', ac=null;
+function tone(f,d=.15,type='sine',when=0){
+  if(muted) return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended') ac.resume();
+    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+when;
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d);
+  }catch(e){}
+}
+function renderMute(){$('#mute').textContent='Bunyi: '+(muted?'Mati':'Hidup'); $('#mute').setAttribute('aria-pressed',String(muted))}
+$('#mute').onclick=()=>{muted=!muted; store.set('roket-muted',muted?'1':'0'); renderMute()};
+renderMute();
+
+// Track
+const track=$('#track');
+STOPS.forEach((s,i)=>{
+  const el=document.createElement('div');
+  el.className='stop'; el.style.setProperty('--p',i/(STOPS.length-1));
+  el.innerHTML=`<div class="planet${s.ring?' ring':''}" style="--c:${s.c}"></div><small>${s.n}</small>`;
+  track.prepend(el);
+});
+const stopEls=[...track.querySelectorAll('.stop')].reverse();
+function setRocket(step){
+  $('#rocket').style.setProperty('--p',step/GOAL);
+  stopEls.forEach((el,i)=>el.classList.toggle('reached',step>=i*2));
+}
+
+// Screens
+function show(id){for(const s of ['start','play','end']) $('#screen-'+s).hidden=s!==id; window.scrollTo(0,0)}
+function renderAges(){
+  $('#ages').innerHTML=AGES.map(a=>`<button class="age" type="button" data-age="${a.age}">
+    <strong>${a.age} tahun</strong><span>${a.desc}</span><em>${best(a.age)?'Rekod: ★ '+best(a.age):'Belum main'}</em></button>`).join('');
+}
+$('#ages').onclick=e=>{const b=e.target.closest('.age'); if(b) start(+b.dataset.age)};
+
+let st={};
+let nextTimer=null;
+function renderHud(){
+  $('#fuel').innerHTML=[0,1,2].map(i=>`<i class="${i<st.fuel?'':'empty'}"></i>`).join('');
+  $('#fuel').setAttribute('aria-label',`Minyak tinggal ${st.fuel}`);
+  $('#stars').textContent='★ '+st.stars;
+}
+function start(age){
+  clearTimeout(nextTimer);
+  st={age,n:0,step:0,fuel:3,stars:0,lock:false};
+  setRocket(0); renderHud(); show('play'); next();
+}
+function next(){
+  st.n++; st.cur=makeQuestion(st.age); st.t0=performance.now(); st.lock=false;
+  $('#qnum').textContent='Soalan '+st.n;
+  $('#question').textContent=st.cur.q+' = ?';
+  $('#feedback').textContent=''; $('#feedback').className='feedback';
+  $('#next-row').hidden=true;
+  $('#opts').innerHTML=st.cur.opts.map((v,i)=>`<button class="opt" type="button" data-v="${v}"><span class="k">${i+1}</span>${v}</button>`).join('');
+}
+$('#opts').onclick=e=>{const b=e.target.closest('.opt'); if(b) answer(b)};
+
+function answer(btn){
+  if(st.lock) return; st.lock=true;
+  const v=+btn.dataset.v, ok=v===st.cur.a, fast=performance.now()-st.t0<FAST_MS;
+  $('#opts').querySelectorAll('.opt').forEach(b=>{b.disabled=true; if(+b.dataset.v===st.cur.a) b.classList.add('right')});
+  const fb=$('#feedback');
+  let planet=null;
+  if(ok){
+    st.step++; st.stars+=fast?2:1; setRocket(st.step);
+    if(st.step%2===0) planet=STOPS[st.step/2];
+    fb.className='feedback good';
+    fb.textContent=fast?'Betul! Pantas, dapat 2 bintang.':'Betul! Dapat 1 bintang.';
+    if(planet){
+      fb.textContent+=` Kita sampai ke ${planet.n}!`;
+      const f=document.createElement('span'); f.className='fact'; f.textContent=planet.fact; fb.append(f);
+    }
+    tone(660); tone(880,.2,'sine',.1); if(planet) tone(1175,.3,'sine',.22);
+  }else{
+    btn.classList.add('wrong'); st.fuel--;
+    fb.className='feedback bad';
+    fb.textContent=`Alamak! Jawapan betul ialah ${st.cur.a}.`;
+    tone(220,.35,'triangle');
+  }
+  renderHud();
+  const done=st.step>=GOAL||st.fuel<=0;
+  if(planet||done){ // stop so the child can read the planet fact
+    $('#next').textContent=done?'Lihat keputusan':'Terus terbang';
+    $('#next-row').hidden=false;
+    try{$('#next').focus({preventScroll:true})}catch(e){}
+    $('#next-row').scrollIntoView({block:'nearest',behavior:'smooth'});
+  }else nextTimer=setTimeout(next,ok?1300:2000);
+}
+$('#next').onclick=()=>{ if(st.step>=GOAL) end(true); else if(st.fuel<=0) end(false); else next(); };
+
+function end(win){
+  const prev=best(st.age);
+  if(st.stars>prev) store.set('roket-best-'+st.age,String(st.stars));
+  $('#end-title').textContent=win?'Misi berjaya!':'Minyak habis!';
+  $('#end-stars').textContent='★ '+st.stars;
+  $('#end-text').textContent=win
+    ?`Hebat! Roket kamu sampai ke Neptun selepas ${st.n} soalan.`
+    :`Roket berhenti dekat ${STOPS[Math.floor(st.step/2)].n}. Cuba sekali lagi, kamu boleh!`;
+  $('#end-best').textContent=st.stars>prev?'Rekod baru untuk umur '+st.age+' tahun!':'Rekod umur '+st.age+' tahun: ★ '+Math.max(prev,st.stars);
+  show('end');
+  if(win){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'sine',i*.12))}
+}
+$('#again').onclick=()=>start(st.age);
+$('#change').onclick=()=>{clearTimeout(nextTimer); setRocket(0); renderAges(); show('start')};
+
+document.addEventListener('keydown',e=>{
+  if($('#screen-play').hidden || st.lock) return;
+  const i=['1','2','3','4'].indexOf(e.key);
+  if(i>=0){const b=$('#opts').querySelectorAll('.opt')[i]; if(b) answer(b)}
+});
+
+renderAges(); setRocket(0);
+</script>
+<div id="hakcipta">© 2026 Firdauspeace · Hak cipta terpelihara</div>
+<style>#hakcipta{position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom,0px));text-align:center;font:600 10px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.5);opacity:.6;pointer-events:none;user-select:none;z-index:2147483000;letter-spacing:.02em}</style>
+</body>
+</html>

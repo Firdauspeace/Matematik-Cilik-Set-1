@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cara Kira Laju Matematik</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="app.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#7fd3ff; --sky2:#c9f1ff; --accent:#ff8a3d;
+  --ink:#24324a; --card:#ffffffee; --good:#2fbf71; --bad:#ff5a5f; --gold:#ffc83d;
+  --shadow:0 10px 30px rgba(20,40,80,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--sky1),var(--sky2));
+  transition:background .6s;user-select:none;-webkit-user-select:none;
+}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none}
+.screen{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;pointer-events:none;
+  padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+.screen.active{display:flex}
+.screen > *{pointer-events:auto}
+.spacer{flex:1;pointer-events:none!important}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);width:100%;max-width:640px;padding:18px 18px 16px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:3px solid #fff}
+.pill{background:#fff;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.1);padding:6px 14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.btn{background:var(--accent);color:#fff;font-weight:700;font-size:1.15rem;padding:12px 22px;border-radius:18px;
+  box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s, filter .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.1)}
+.btn.green{background:var(--good)}
+.btn:disabled{opacity:.5;cursor:default}
+.icon-btn{width:46px;height:46px;border-radius:50%;background:#fff;font-size:1.3rem;box-shadow:0 4px 12px rgba(0,0,0,.12);display:grid;place-items:center}
+.icon-btn:active{transform:scale(.94)}
+
+/* ---------- MENU ---------- */
+.topbar{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.title{text-align:center;margin-top:4px}
+.title h1{margin:0;font-size:clamp(1.9rem,7.5vw,3rem);line-height:1;color:#fff;
+  text-shadow:0 3px 0 var(--accent),0 6px 14px rgba(0,0,0,.25);letter-spacing:.5px}
+.title p{margin:4px 0 0;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.25);font-size:clamp(.95rem,3.6vw,1.15rem)}
+#menuCard{max-height:56vh;display:flex;flex-direction:column}
+#menuCard h2{margin:0 0 10px;font-size:1.2rem;display:flex;justify-content:space-between;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;overflow-y:auto;padding:4px 2px 6px}
+.tile{background:#fff;border-radius:18px;padding:8px 4px 6px;box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 2px #eef3fa inset;
+  display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;position:relative}
+.tile .num{font-weight:700;font-size:.8rem;color:#8a97ad}
+.tile .ic{font-size:1.6rem;line-height:1.1}
+.tile .nm{font-size:.78rem;font-weight:600;text-align:center;line-height:1.1}
+.tile .st{font-size:.8rem;letter-spacing:1px}
+.tile.locked{opacity:.55;filter:grayscale(.8)}
+.tile.locked .ic{filter:blur(0)}
+.tile:not(.locked):hover{transform:translateY(-2px)}
+.tile.next{box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 3px var(--accent) inset;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+.star-on{color:var(--gold)} .star-off{color:#d6dde8}
+
+/* game list */
+.games{display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:2px}
+.gcard{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:8px 12px;text-align:left;
+  box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 2px #eef3fa inset;transition:transform .1s}
+.gcard:hover{transform:translateY(-2px)}
+.gcard:active{transform:translateY(2px)}
+.gcard .gi{width:48px;height:48px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:1.9rem;background:var(--gc)}
+.gcard .gt{flex:1;min-width:0}
+.gcard .gt b{display:block;font-size:1.15rem;line-height:1.15}
+.gcard .gt span{font-size:.88rem;color:#6d7a90;font-weight:500;display:block;line-height:1.2}
+.gcard .gp{flex:none;text-align:right;font-weight:700;font-size:.9rem;min-width:62px}
+.bar{height:8px;background:#e7edf6;border-radius:99px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--gc);border-radius:99px}
+/* level map */
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:4px 2px 6px}
+.lt{background:#fff;border-radius:18px;aspect-ratio:1/1.08;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 2px #eef3fa inset;position:relative}
+.lt .n{font-size:1.6rem;font-weight:700;line-height:1}
+.lt .st{font-size:.8rem;letter-spacing:1px}
+.lt .ln{font-size:.68rem;font-weight:600;line-height:1.05;text-align:center;padding:0 3px;color:#55627a;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:420px){
+  .gcard{gap:10px;padding:8px 10px} .gcard .gi{width:40px;height:40px;font-size:1.5rem;border-radius:12px}
+  .gcard .gt b{font-size:1rem} .gcard .gt span{font-size:.74rem} .gcard .gp{font-size:.78rem;min-width:52px}
+}
+@media (max-width:420px){ .map{gap:6px} .lt{border-radius:14px} .lt .n{font-size:1.25rem} .lt .ln{font-size:.56rem} .lt .st{font-size:.65rem} }
+.lt.done{background:linear-gradient(180deg,#fff,#fff6dc)}
+.lt.locked{opacity:.55;filter:grayscale(.8)}
+.lt.next{box-shadow:0 4px 0 rgba(0,0,0,.08),0 0 0 3px var(--accent) inset;animation:pulse 1.4s infinite}
+.lt.boss .n::after{content:"👑";font-size:.8rem;position:absolute;top:4px;right:6px}
+.mapinfo{font-size:.95rem;color:#55627a;margin:0 0 8px}
+
+/* ---------- INTRO ---------- */
+#introCard{max-height:70vh;overflow-y:auto}
+.lvl-tag{font-weight:700;color:var(--accent);font-size:.95rem}
+#introCard h2{margin:2px 0 6px;font-size:clamp(1.5rem,6vw,2rem)}
+.idea{font-size:1.08rem;line-height:1.35;margin:0 0 10px}
+.example{background:#f3f8ff;border-radius:18px;padding:12px;border:2px dashed #c9dbf5}
+.example .eq{font-size:clamp(1.8rem,8vw,2.4rem);font-weight:700;text-align:center;margin-bottom:6px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{background:#fff;border-radius:12px;padding:8px 10px 8px 40px;position:relative;font-size:1.05rem;
+  box-shadow:0 2px 0 rgba(0,0,0,.06);animation:pop .35s ease}
+.steps li::before{content:attr(data-n);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;
+  background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center}
+.steps li b{color:#e8602c}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.tip{margin:10px 0 0;font-size:.98rem;background:#fff6dc;border-radius:12px;padding:8px 10px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+
+/* fingers visual */
+.fingers{display:flex;justify-content:center;gap:4px;margin:6px 0 8px;align-items:flex-end;height:52px}
+.fingers .f{width:16px;height:46px;border-radius:9px 9px 4px 4px;background:#ffd2a6;border:2px solid #e8a874;position:relative}
+.fingers .f.fold{height:18px;background:#ff9f6b;border-color:#e0703a}
+.fingers .gap{width:10px}
+.fingers .lbl{font-size:.7rem;font-weight:700;position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);color:#8a97ad}
+
+/* ---------- PLAY ---------- */
+.hud{width:100%;max-width:640px;display:flex;align-items:center;gap:8px}
+.hud .lvname{flex:1;min-width:0;text-align:center;font-weight:700;color:var(--ink);background:#ffffffd9;border-radius:999px;padding:6px 12px;box-shadow:0 4px 12px rgba(0,0,0,.1);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.1rem}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px;pointer-events:none!important}
+.dots i{width:14px;height:14px;border-radius:50%;background:#ffffff88;border:2px solid #fff;display:block}
+.dots i.cur{background:var(--accent);transform:scale(1.25)}
+.dots i.ok{background:var(--good)} .dots i.no{background:var(--bad)}
+#playCard{position:relative}
+.timer{height:12px;background:#e7edf6;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.timer > div{height:100%;width:100%;background:linear-gradient(90deg,#2fbf71,#9be15d);border-radius:99px;transform-origin:left;transition:background .3s}
+.timer.warn > div{background:linear-gradient(90deg,#ff5a5f,#ffb03d)}
+.timer.off{visibility:hidden}
+.question{text-align:center;font-size:clamp(2.2rem,10vw,3.6rem);font-weight:700;margin:2px 0 12px;line-height:1.05}
+.question small{display:block;font-size:.95rem;font-weight:600;color:#7a879c;margin-bottom:2px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{background:#fff;border-radius:18px;padding:12px 10px;font-size:clamp(1.5rem,6.5vw,2rem);font-weight:700;
+  box-shadow:0 5px 0 #d5deeb,0 0 0 3px #e6edf7 inset;display:flex;align-items:center;gap:10px;justify-content:center;position:relative;transition:transform .08s}
+.ans:active{transform:translateY(3px);box-shadow:0 2px 0 #d5deeb,0 0 0 3px #e6edf7 inset}
+.ans .k{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;background:var(--accent);
+  color:#fff;font-size:.95rem;display:grid;place-items:center}
+.ans.correct{background:var(--good);color:#fff;box-shadow:0 5px 0 #1f8f53;animation:bounce .4s}
+.ans.correct .k{background:#fff;color:var(--good)}
+.ans.wrong{background:var(--bad);color:#fff;box-shadow:0 5px 0 #c63c41;animation:shake .4s}
+.ans.wrong .k{background:#fff;color:var(--bad)}
+.ans.dim{opacity:.45}
+@keyframes bounce{40%{transform:scale(1.08)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.feedback{display:none;flex-direction:column;max-height:56vh;overflow-y:auto}
+.feedback.show{display:flex;animation:pop .3s}
+#playCard.fb .answers,#playCard.fb .timer{display:none}
+#playCard.fb .question{font-size:clamp(1.6rem,7vw,2.4rem);margin-bottom:6px}
+.feedback h3{margin:0 0 4px;font-size:1.6rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.feedback.good h3{color:var(--good)} .feedback.bad h3{color:var(--bad)}
+.feedback .sub{font-size:1.05rem;margin:0 0 8px}
+.feedback .steps li{padding-top:6px;padding-bottom:6px;font-size:1rem}
+.badge{background:var(--gold);color:#7a4b00;font-size:.9rem;border-radius:99px;padding:3px 10px}
+.feedback .row{margin-top:auto;padding-top:10px}
+
+/* bubble */
+#bubble{position:fixed;z-index:3;max-width:min(240px,60vw);background:#fff;border-radius:18px;padding:8px 12px;font-weight:600;font-size:1rem;
+  box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .25s;left:0;top:0}
+#bubble.show{opacity:1}
+#bubble::after{content:"";position:absolute;left:-8px;bottom:12px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+#bubble.above::after{left:50%;bottom:-8px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+#bubble.flip::after{left:auto;right:-8px;border-right:0;border-left:8px solid #fff;border-left-color:#fff}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:5;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal .card{max-width:380px;text-align:center}
+.modal h2{margin:0 0 12px;font-size:1.8rem}
+.modal .stack{display:flex;flex-direction:column;gap:10px}
+.toggle{display:flex;justify-content:space-between;align-items:center;background:#f3f6fb;border-radius:14px;padding:10px 14px;font-weight:600;font-size:1.05rem}
+.switch{width:52px;height:30px;border-radius:99px;background:#cfd8e6;position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--good)} .switch.on::after{left:25px}
+
+/* results */
+#resultCard{text-align:center}
+#resultCard h2{margin:0;font-size:clamp(1.6rem,6vw,2.1rem)}
+.bigstars{font-size:clamp(2.6rem,12vw,3.6rem);letter-spacing:6px;margin:6px 0}
+.bigstars span{display:inline-block;opacity:.25;filter:grayscale(1);transform:scale(.6);transition:all .4s cubic-bezier(.3,1.8,.5,1)}
+.bigstars span.on{opacity:1;filter:none;transform:scale(1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.stats div{background:#f3f8ff;border-radius:14px;padding:8px 4px}
+.stats b{display:block;font-size:1.5rem}
+.stats span{font-size:.85rem;color:#6d7a90;font-weight:600}
+.note{font-size:.98rem;margin:4px 0 0}
+
+@media (max-width:560px){
+  .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .card{padding:14px 12px 12px;border-radius:22px}
+  .ans{padding:10px 8px}
+  .ans .k{width:24px;height:24px;font-size:.8rem;left:8px}
+  .btn{font-size:1.05rem;padding:11px 18px}
+}
+@media (max-height:640px){
+  .question{margin-bottom:8px}
+  #menuCard{max-height:52vh}
+}
+</style>
+<!-- © 2026 Firdauspeace · Hak cipta terpelihara. Dilarang menyalin atau menjual semula tanpa izin. -->
+<meta name="author" content="Firdauspeace">
+<meta name="copyright" content="© 2026 Firdauspeace · Hak cipta terpelihara">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- MENU -->
+<section class="screen active" id="scr-menu">
+  <div class="topbar">
+    <a class="icon-btn" href="./" aria-label="Semua game" style="text-decoration:none">🏠</a>
+    <span class="pill" id="totalStars">⭐ 0 / 150</span>
+    <button class="icon-btn" id="btnSoundMenu" aria-label="Bunyi">🔊</button>
+  </div>
+  <div class="title" id="menuTitle">
+    <h1>Cara Kira Laju</h1>
+    <p>Belajar teknik matematik pantas bersama Cikgu Kiko!</p>
+  </div>
+  <div class="spacer"></div>
+  <div class="card" id="menuCard">
+    <h2><span>Pilih Game</span><span style="font-size:.9rem;color:#7a879c">5 game • 50 level</span></h2>
+    <div class="games" id="gameList"></div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="screen" id="scr-map">
+  <div class="topbar">
+    <button class="icon-btn" id="btnMapBack" aria-label="Kembali">⬅️</button>
+    <span class="pill" id="mapStars">⭐ 0 / 30</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="card" id="mapCard">
+    <h2 style="margin:0 0 2px;font-size:clamp(1.4rem,5.5vw,1.8rem)" id="mapName"></h2>
+    <p class="mapinfo" id="mapInfo"></p>
+    <div class="map" id="levelMap"></div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="screen" id="scr-intro">
+  <div class="topbar">
+    <button class="icon-btn" id="btnIntroBack" aria-label="Kembali">⬅️</button>
+    <span class="pill" id="introStars"></span>
+  </div>
+  <div class="spacer"></div>
+  <div class="card" id="introCard">
+    <div class="lvl-tag" id="introTag">Tahap 1</div>
+    <h2 id="introName">Tambah 10</h2>
+    <p class="idea" id="introIdea"></p>
+    <div class="example">
+      <div class="eq" id="introEq"></div>
+      <div id="introVisual"></div>
+      <ol class="steps" id="introSteps"></ol>
+    </div>
+    <p class="tip" id="introTip"></p>
+    <div class="row">
+      <button class="btn ghost" id="btnShowAll">Tunjuk semua</button>
+      <button class="btn" id="btnStep">Langkah seterusnya ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="scr-play">
+  <div class="hud">
+    <button class="icon-btn" id="btnPause" aria-label="Rehat">⏸️</button>
+    <div class="lvname" id="playName">Tahap 1</div>
+    <span class="pill" id="scorePill">⭐ 0</span>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="spacer"></div>
+  <div class="card" id="playCard">
+    <div class="timer" id="timer"><div id="timerFill"></div></div>
+    <div class="question" id="question"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section class="screen" id="scr-result">
+  <div class="spacer"></div>
+  <div class="card" id="resultCard">
+    <div class="lvl-tag" id="resTag"></div>
+    <h2 id="resTitle">Tahniah!</h2>
+    <div class="bigstars" id="resStars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div class="stats">
+      <div><b id="resCorrect">0/8</b><span>Betul</span></div>
+      <div><b id="resScore">0</b><span>Markah</span></div>
+      <div><b id="resTime">0s</b><span>Purata masa</span></div>
+    </div>
+    <p class="note" id="resNote"></p>
+    <div class="row">
+      <button class="btn ghost" id="btnResMenu">🏠 Menu</button>
+      <button class="btn ghost" id="btnResRetry">🔁 Main lagi</button>
+      <button class="btn green" id="btnResNext">Level seterusnya ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- PAUSE -->
+<div class="modal" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="card">
+    <h2 id="pauseTitle">⏸️ Rehat</h2>
+    <div class="stack">
+      <button class="btn green" id="btnResume">▶ Sambung</button>
+      <div class="toggle"><span>🔊 Bunyi</span><button class="switch" id="swSound" aria-label="Bunyi"></button></div>
+      <div class="toggle"><span>🐢 Mod Santai (tiada pemasa)</span><button class="switch" id="swSantai" aria-label="Mod santai"></button></div>
+      <button class="btn ghost" id="btnRestart">🔁 Ulang tahap</button>
+      <button class="btn ghost" id="btnQuit">🏠 Menu utama</button>
+    </div>
+  </div>
+</div>
+
+<div id="bubble"></div>
+
+<script type="module">
+/* =========================================================
+   DATA: 5 GAME × 10 LEVEL
+   ========================================================= */
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const T = n => Math.floor(n / 10), O = n => n % 10;
+const riNo10 = (a, b) => { let n; do { n = ri(a, b); } while (n % 10 === 0); return n; };
+
+/* --- pembina soalan (setiap satu pulangkan {q, ans, steps, wrong, show?, full?, visual?}) --- */
+const B = {
+  add10(a,b){ const k=b/10, r=a+b; return { q:`${a} + ${b}`, ans:r,
+    steps:[`Digit puluh ${a} ialah <b>${T(a)}</b>, digit sa <b>${O(a)}</b>`, `Puluh naik ${k}: ${T(a)} → <b>${T(a)+k}</b>`, `Sa kekal <b>${O(a)}</b>`, `Jawapan: <b>${r}</b>`],
+    wrong:[a+k, r+10, r-10, r+1] }; },
+  sub10(a,b){ const k=b/10, r=a-b; return { q:`${a} − ${b}`, ans:r,
+    steps:[`Digit puluh ${a} ialah <b>${T(a)}</b>, digit sa <b>${O(a)}</b>`, `Puluh turun ${k}: ${T(a)} → <b>${T(a)-k}</b>`, `Sa kekal <b>${O(a)}</b>`, `Jawapan: <b>${r}</b>`],
+    wrong:[a-k, r+10, r-10, r-1] }; },
+  addNear(a,b){ const R=Math.ceil(b/10)*10, k=R-b, r=a+b; return { q:`${a} + ${b}`, ans:r,
+    steps:[`${b} hampir <b>${R}</b> (kurang ${k})`, `${a} + ${R} = <b>${a+R}</b>`, `Kita tambah lebih ${k}, jadi tolak ${k}`, `${a+R} − ${k} = <b>${r}</b>`],
+    wrong:[a+R, r+1, r-1, r+10] }; },
+  subNear(a,b){ const R=Math.ceil(b/10)*10, k=R-b, r=a-b; return { q:`${a} − ${b}`, ans:r,
+    steps:[`${b} hampir <b>${R}</b> (kurang ${k})`, `${a} − ${R} = <b>${a-R}</b>`, `Kita tolak lebih ${k}, jadi tambah semula ${k}`, `${a-R} + ${k} = <b>${r}</b>`],
+    wrong:[a-R, r+1, r-1, r+10] }; },
+  bond10(a){ const r=10-a; return { q:`${a} + ? = 10`, show:`${a} + ? = 10`, full:`${a} + ${r} = 10`, ans:r,
+    steps:[`${a} perlu berapa lagi untuk jadi 10?`, `Kira naik dari ${a} hingga 10: <b>${r}</b> langkah`, `Kawan 10: ${a} + <b>${r}</b> = 10`],
+    wrong:[r+1, r-1, a, r+2] }; },
+  makeTen(a,b){ const R=Math.ceil((a+1)/10)*10, need=R-a, rest=b-need, r=a+b; return { q:`${a} + ${b}`, ans:r,
+    steps:[`${a} perlukan <b>${need}</b> untuk jadi ${R}`, `Pecahkan ${b} = ${need} + ${rest}`, `${a} + ${need} = <b>${R}</b>`, `${R} + ${rest} = <b>${r}</b>`],
+    wrong:[r-1, r+1, r-10, r+10] }; },
+  bond100(a){ const r=100-a; const steps = a%10===0
+      ? [`Lihat puluh sahaja: ${a/10} + ? = 10`, `Kawan 10 bagi ${a/10} ialah <b>${10-a/10}</b>`, `Jadi ${a} + <b>${r}</b> = 100`]
+      : [`Puluh dari 9: 9 − ${T(a)} = <b>${9-T(a)}</b>`, `Sa dari 10: 10 − ${O(a)} = <b>${10-O(a)}</b>`, `Jadi ${a} + <b>${r}</b> = 100`];
+    return { q:`${a} + ? = 100`, show:`${a} + ? = 100`, full:`${a} + ${r} = 100`, ans:r, steps, wrong: a%10===0 ? [r+10, r-10, a, r+5] : [r+10, r-10, r+1, r-1] }; },
+  from100(b){ const r=100-b; return { q:`100 − ${b}`, ans:r,
+    steps:[`Rahsia: puluh dari <b>9</b>, sa dari <b>10</b>`, `9 − ${T(b)} = <b>${9-T(b)}</b> (puluh)`, `10 − ${O(b)} = <b>${10-O(b)}</b> (sa)`, `Jawapan: <b>${r}</b>`],
+    wrong:[r+10, r-10, r+1, r-1] }; },
+  double(n,asTimes){ const r=2*n, t=T(n)*10, o=O(n);
+    const steps = n<10 ? [`Ganda dua = tambah dengan diri sendiri`, `${n} + ${n} = <b>${r}</b>`]
+      : [`Pecahkan ${n} = ${t} + ${o}`, `Ganda ${t} → <b>${2*t}</b>`, `Ganda ${o} → <b>${2*o}</b>`, `${2*t} + ${2*o} = <b>${r}</b>`];
+    return { q: asTimes ? `${n} × 2` : `${n} + ${n}`, ans:r, steps, wrong:[r+10, r-10, r+2, r-2] }; },
+  nearDouble(a,b){ const s=Math.min(a,b), r=a+b; return { q:`${a} + ${b}`, ans:r,
+    steps:[`${a} dan ${b} hampir sama!`, `Ganda yang kecil: ${s} + ${s} = <b>${2*s}</b>`, `Tambah 1 lagi: ${2*s} + 1 = <b>${r}</b>`],
+    wrong:[2*s, 2*s+2, r+10, r-10] }; },
+  half(n){ const t=T(n); let A,Bb; if(t%2===0){ A=t*10; Bb=O(n); } else { A=(t-1)*10; Bb=10+O(n); } const r=n/2;
+    const steps = (A===0||Bb===0) ? [`Separuh ${n}: fikir ? + ? = ${n}`, `${r} + ${r} = ${n}`, `Jawapan: <b>${r}</b>`]
+      : [`Pecahkan ${n} = ${A} + ${Bb}`, `Separuh ${A} = <b>${A/2}</b>`, `Separuh ${Bb} = <b>${Bb/2}</b>`, `${A/2} + ${Bb/2} = <b>${r}</b>`];
+    return { q:`${n} ÷ 2`, ans:r, steps, wrong:[r+5, r-5, r+10, r+1] }; },
+  times4(n){ const r=4*n; return { q:`${n} × 4`, ans:r,
+    steps:[`Darab 4 = ganda dua, kemudian ganda dua lagi`, `${n} × 2 = <b>${2*n}</b>`, `${2*n} × 2 = <b>${r}</b>`],
+    wrong:[2*n, r+4, r-4, r+10] }; },
+  nine(n, swap){ const r=9*n; return { q: swap ? `${n} × 9` : `9 × ${n}`, ans:r, visual:{type:'fingers', fold:n},
+    steps:[`Angkat 10 jari. Lipat jari ke-<b>${n}</b>`, `Jari di kiri: <b>${n-1}</b> → digit puluh`, `Jari di kanan: <b>${10-n}</b> → digit sa`, `Jawapan: <b>${r}</b> (semak: ${n-1} + ${10-n} = 9 ✔)`],
+    wrong:[(10-n)*10+(n-1), r+9, r-9, r+1] }; },
+  nineMissing(n){ const p=9*n; return { q:`9 × ? = ${p}`, show:`9 × ? = ${p}`, full:`9 × ${n} = ${p}`, ans:n, visual:{type:'fingers', fold:n},
+    steps:[`Digit puluh ${p} ialah <b>${T(p)}</b>`, `${T(p)} jari di kiri, jadi jari yang dilipat ialah ke-<b>${T(p)+1}</b>`, `9 × <b>${n}</b> = ${p}`],
+    wrong:[n+1, n-1, 10-n, 9] }; },
+  nineDiv(n){ const p=9*n; return { q:`${p} ÷ 9`, ans:n, visual:{type:'fingers', fold:n},
+    steps:[`Fikir: 9 × ? = ${p}`, `Digit puluh ${T(p)}, tambah 1 → <b>${T(p)+1}</b>`, `Jadi ${p} ÷ 9 = <b>${n}</b>`],
+    wrong:[n+1, n-1, 10-n, 9] }; },
+  times9(n){ const r=9*n; return { q:`${n} × 9`, ans:r,
+    steps:[`9 = 10 − 1, jadi darab 10 dulu`, `${n} × 10 = <b>${10*n}</b>`, `Tolak ${n} sekali: ${10*n} − ${n} = <b>${r}</b>`],
+    wrong:[10*n, r+9, r-9, r+10] }; },
+  times10(n,m){ const r=n*m, z=m===10?'0':'00'; return { q:`${n} × ${m}`, ans:r,
+    steps:[`Darab ${m}: setiap digit naik ${m===10?'satu':'dua'} tempat`, `Tambah <b>${z}</b> di belakang ${n}`, `${n} → <b>${r}</b>`],
+    wrong:[m===10 ? n*100 : n*10, r*10, n+m, r+n] }; },
+  timesTens(n,m){ const k=m/10, r=n*m; return { q:`${n} × ${m}`, ans:r,
+    steps:[`${m} = ${k} × 10`, `${n} × ${k} = <b>${n*k}</b>`, `Darab 10, tambah 0: <b>${r}</b>`],
+    wrong:[n*k, r*10, r+m, r-m] }; },
+  times5(n){ const r=n*5; return { q:`${n} × 5`, ans:r,
+    steps:[`5 ialah separuh daripada 10`, `Darab 10 dulu: ${n} × 10 = <b>${n*10}</b>`, `Kemudian separuh: ${n*10} ÷ 2 = <b>${r}</b>`],
+    wrong:[n*10, r+5, r-5, r+10] }; },
+  times50(n){ const r=n*50; return { q:`${n} × 50`, ans:r,
+    steps:[`50 ialah separuh daripada 100`, `Darab 100 dulu: ${n} × 100 = <b>${n*100}</b>`, `Kemudian separuh: ${n*100} ÷ 2 = <b>${r}</b>`],
+    wrong:[n*100, n*5, r+50, r-50] }; },
+  times11(n){ const r=11*n; return { q:`${n} × 11`, ans:r,
+    steps:[`11 = 10 + 1, jadi darab 10 dulu`, `${n} × 10 = <b>${10*n}</b>`, `Tambah ${n} sekali lagi: ${10*n} + ${n} = <b>${r}</b>`],
+    wrong:[10*n, r+11, r-11, r+10] }; },
+};
+const mix = (...fs) => () => pick(fs)();
+
+/* level: n=nama, t=ajar teknik baru, i=idea, tip, h=petunjuk, ex=contoh, g=penjana */
+const GAMES = [
+ { name:'Bundar & Betulkan', icon:'🎯', color:'#ffd8b8', desc:'Tambah & tolak 9, 19, 28 dengan bundarkan ke puluh',
+   theme:['#7fd3ff','#c9f1ff','#ff8a3d',0x7ed957,0xff8a3d], levels:[
+   { n:'Tambah 10', t:1, h:'Digit puluh naik, sa kekal!', i:'Bila tambah <b>10</b>, hanya digit <b>puluh</b> naik 1. Digit <b>sa</b> tidak berubah!', tip:'💡 Tambah 10 = lompat satu puluh ke depan.',
+     ex:()=>B.add10(34,10), g:()=>B.add10(ri(11,89),10) },
+   { n:'Tambah Puluh', t:0, h:'Tambah 30? Puluh naik 3!', i:'Tambah 20, 30 atau 40? Digit puluh naik 2, 3 atau 4. Digit sa tetap sama.', tip:'💡 Lihat digit puluh sahaja.',
+     ex:()=>B.add10(25,30), g:()=>{ const b=pick([20,30,40]); return B.add10(ri(11,99-b),b); } },
+   { n:'Tambah 9', t:1, h:'Tambah 10, kemudian tolak 1!', i:'9 hampir sama dengan 10. <b>Tambah 10</b> dahulu (senang!), kemudian <b>tolak 1</b>.', tip:'💡 9 = 10 − 1',
+     ex:()=>B.addNear(47,9), g:()=>B.addNear(ri(12,89),9) },
+   { n:'Tambah 19 & 29', t:0, h:'19 → 20, 29 → 30, kemudian tolak 1!', i:'19 hampir 20, 29 hampir 30. Tambah puluh penuh, kemudian tolak 1.', tip:'💡 Bundarkan ke atas, kemudian betulkan.',
+     ex:()=>B.addNear(36,29), g:()=>{ const b=pick([19,29,39]); return B.addNear(ri(11,99-b),b); } },
+   { n:'Tolak Puluh', t:1, h:'Digit puluh turun, sa kekal!', i:'Bila tolak 10, 20 atau 30, hanya digit <b>puluh</b> turun. Digit <b>sa</b> kekal.', tip:'💡 Tolak 10 = lompat satu puluh ke belakang.',
+     ex:()=>B.sub10(68,20), g:()=>{ const b=pick([10,20,30]); return B.sub10(ri(b+11,99),b); } },
+   { n:'Tolak 9', t:1, h:'Tolak 10, kemudian tambah 1!', i:'Tolak 9 sukar? <b>Tolak 10</b> dahulu, kemudian <b>tambah semula 1</b> kerana kita tolak terlebih.', tip:'💡 Tolak terlebih? Pulangkan semula!',
+     ex:()=>B.subNear(63,9), g:()=>B.subNear(ri(15,99),9) },
+   { n:'Tolak 19 & 29', t:0, h:'Tolak 20 atau 30, tambah 1!', i:'Tolak 19? Tolak 20, tambah 1. Tolak 29? Tolak 30, tambah 1.', tip:'💡 Bundarkan, tolak, kemudian pulangkan 1.',
+     ex:()=>B.subNear(75,29), g:()=>{ const b=pick([19,29,39]); return B.subNear(ri(b+12,99),b); } },
+   { n:'Bundar 2 & 3', t:1, h:'28 → 30, tolak 2!', i:'28 kurang <b>2</b> dari 30. 37 kurang <b>3</b> dari 40. Tambah puluh penuh, kemudian tolak bezanya.', tip:'💡 Beza = puluh penuh − nombor itu.',
+     ex:()=>B.addNear(34,28), g:()=>{ const b=pick([18,28,38,17,27,37]); return B.addNear(ri(11,99-b),b); } },
+   { n:'Tolak Bundar', t:0, h:'Tolak puluh penuh, pulangkan bezanya!', i:'Tolak 28? Tolak 30, kemudian tambah semula 2.', tip:'💡 Tolak terlebih 2? Tambah semula 2.',
+     ex:()=>B.subNear(82,28), g:()=>{ const b=pick([18,28,38,17,27,37]); return B.subNear(ri(b+13,99),b); } },
+   { n:'Cabaran Akhir', t:0, h:'Bundar ke puluh, kemudian betulkan!', i:'Campuran tambah dan tolak. Bundarkan ke puluh, kemudian betulkan.', tip:'👑 Level cabaran: masa lebih singkat!',
+     ex:()=>B.addNear(57,38), g:mix(()=>{ const b=pick([9,19,29,28,38,47]); return B.addNear(ri(20,99-b),b); }, ()=>{ const b=pick([9,19,29,28,38,47]); return B.subNear(ri(b+15,99),b); }) },
+ ]},
+
+ { name:'Kawan 10 & 100', icon:'🤝', color:'#ffd1e0', desc:'Cari pasangan yang jadi 10 dan 100',
+   theme:['#8ee3c8','#e2fff2','#ff6f91',0x5fcf80,0xff6f91], levels:[
+   { n:'Kawan 10', t:1, h:'Berapa lagi untuk jadi 10?', i:'Dua nombor yang campur jadi <b>10</b> ialah <b>kawan 10</b>. Hafal mereka, pasti laju!', tip:'💡 1+9, 2+8, 3+7, 4+6, 5+5.',
+     ex:()=>B.bond10(7), g:()=>B.bond10(ri(1,9)) },
+   { n:'Buat 10', t:1, h:'Lengkapkan 10 dahulu!', i:'Lengkapkan nombor pertama supaya jadi <b>10</b>, kemudian tambah bakinya.', tip:'💡 8 + 5 → 8 + 2 = 10, tambah 3 lagi = 13.',
+     ex:()=>B.makeTen(8,6), g:()=>{ const a=ri(6,9); return B.makeTen(a, ri(11-a,9)); } },
+   { n:'Lompat ke Puluh', t:0, h:'Lengkapkan puluh dahulu!', i:'Nombor besar pun sama: lengkapkan sampai <b>puluh penuh</b>, kemudian tambah baki.', tip:'💡 27 + 5 → 27 + 3 = 30, tambah 2 = 32.',
+     ex:()=>B.makeTen(27,5), g:()=>{ const o=ri(5,9); return B.makeTen(ri(1,8)*10+o, ri(11-o,9)); } },
+   { n:'Kawan 100 (Puluh)', t:1, h:'Lihat digit puluh: kawan 10!', i:'30 + ? = 100. Lihat puluh sahaja: 3 + <b>7</b> = 10, jadi jawapannya <b>70</b>.', tip:'💡 Kawan 10 jadi kawan 100 bila tambah 0.',
+     ex:()=>B.bond100(30), g:()=>B.bond100(ri(1,9)*10) },
+   { n:'Kawan 100', t:1, h:'Puluh dari 9, sa dari 10!', i:'37 + ? = 100. Digit puluh cari kawan <b>9</b>, digit sa cari kawan <b>10</b>.', tip:'💡 3 + 6 = 9, 7 + 3 = 10 → 63.',
+     ex:()=>B.bond100(37), g:()=>B.bond100(riNo10(11,89)) },
+   { n:'Tolak dari 100', t:1, h:'Puluh dari 9, sa dari 10!', i:'100 − nombor = kawan 100 nombor itu! Puluh dari <b>9</b>, sa dari <b>10</b>.', tip:'💡 Semak: jawapan + nombor = 100.',
+     ex:()=>B.from100(37), g:()=>B.from100(riNo10(11,89)) },
+   { n:'Lompat Besar', t:0, h:'Lompat ke puluh seterusnya!', i:'47 + 25: lompat ke 50 dahulu (+3), kemudian tambah baki 22.', tip:'💡 Pecahkan nombor kedua dengan bijak.',
+     ex:()=>B.makeTen(47,25), g:()=>{ const o=ri(4,9); return B.makeTen(ri(1,5)*10+o, ri(1,3)*10+ri(11-o,9)); } },
+   { n:'Campuran 100', t:0, h:'Kawan 100!', i:'Campuran kawan 100 dan tolak dari 100.', tip:'💡 Puluh dari 9, sa dari 10.',
+     ex:()=>B.from100(64), g:mix(()=>B.from100(riNo10(11,89)), ()=>B.bond100(riNo10(11,89))) },
+   { n:'Kawan Laju', t:0, h:'Cari kawan cepat-cepat!', i:'Campuran kawan 10, buat 10 dan lompat ke puluh. Masa makin singkat!', tip:'💡 Laju tapi teliti.',
+     ex:()=>B.makeTen(38,7), g:mix(()=>B.bond10(ri(1,9)), ()=>{ const o=ri(5,9); return B.makeTen(ri(1,8)*10+o, ri(11-o,9)); }, ()=>B.bond100(ri(1,9)*10)) },
+   { n:'Cabaran Akhir', t:0, h:'Semua jenis kawan!', i:'Semua teknik kawan 10 dan kawan 100 bercampur.', tip:'👑 Level cabaran: masa lebih singkat!',
+     ex:()=>B.bond100(58), g:mix(()=>B.from100(riNo10(11,89)), ()=>B.bond100(riNo10(11,89)), ()=>{ const o=ri(4,9); return B.makeTen(ri(1,5)*10+o, ri(1,3)*10+ri(11-o,9)); }) },
+ ]},
+
+ { name:'Ganda & Separuh', icon:'✌️', color:'#e3d9ff', desc:'Ganda dua, hampir ganda, separuh dan darab 4',
+   theme:['#a68bff','#e6dcff','#ff5fa2',0x86d86b,0xff5fa2], levels:[
+   { n:'Ganda Kecil', t:1, h:'Tambah dengan diri sendiri!', i:'Ganda dua bermakna tambah nombor dengan <b>dirinya sendiri</b>. Hafal ganda 1 hingga 10!', tip:'💡 6 + 6 = 12, 7 + 7 = 14, 8 + 8 = 16.',
+     ex:()=>B.double(7), g:()=>B.double(ri(3,10)) },
+   { n:'Ganda Belasan', t:1, h:'Ganda puluh, ganda sa, campur!', i:'Untuk nombor dua digit, <b>ganda puluh</b> dan <b>ganda sa</b> berasingan, kemudian campur.', tip:'💡 16 + 16 → 20 + 12 = 32.',
+     ex:()=>B.double(16), g:()=>B.double(riNo10(11,19)) },
+   { n:'Ganda 2 Digit', t:0, h:'Ganda puluh, ganda sa!', i:'Sama seperti tadi, nombornya lebih besar. Ganda puluh, ganda sa, campur.', tip:'💡 Ganda dua = darab 2.',
+     ex:()=>B.double(34,true), g:()=>B.double(ri(2,4)*10+ri(1,4), true) },
+   { n:'Ganda Besar', t:0, h:'Ganda sa boleh jadi lebih 10!', i:'Bila ganda digit sa lebih dari 10, campur dengan teliti.', tip:'💡 37 × 2 → 60 + 14 = 74.',
+     ex:()=>B.double(37,true), g:()=>B.double(ri(1,4)*10+ri(5,9), true) },
+   { n:'Hampir Ganda', t:1, h:'Ganda yang kecil, tambah 1!', i:'Bila dua nombor <b>hampir sama</b> (beza 1), ganda nombor yang kecil, kemudian <b>tambah 1</b>.', tip:'💡 7 + 8 → 7 + 7 = 14, tambah 1 = 15.',
+     ex:()=>B.nearDouble(7,8), g:()=>{ const a=ri(4,9); return B.nearDouble(...pick([[a,a+1],[a+1,a]])); } },
+   { n:'Hampir Ganda Besar', t:0, h:'Ganda yang kecil, tambah 1!', i:'25 + 26 → ganda 25 = 50, tambah 1 = 51.', tip:'💡 Cari nombor yang kecil dahulu.',
+     ex:()=>B.nearDouble(25,26), g:()=>{ const a=riNo10(11,40); return B.nearDouble(...pick([[a,a+1],[a+1,a]])); } },
+   { n:'Separuh', t:1, h:'Separuh puluh, separuh sa!', i:'Separuh = <b>bahagi 2</b>. Pecahkan kepada puluh dan sa, separuhkan setiap satu, kemudian campur.', tip:'💡 Separuh 48 → 20 + 4 = 24.',
+     ex:()=>B.half(48), g:()=>B.half(pick([2,4,6,8])*10 + pick([2,4,6,8])) },
+   { n:'Separuh Bijak', t:0, h:'Pecah jadi bahagian genap!', i:'Puluh ganjil? Pecahkan dengan bijak: 56 = 40 + 16, separuh = 20 + 8 = 28.', tip:'💡 Separuh 10 = 5, separuh 70 = 35.',
+     ex:()=>B.half(56), g:()=>B.half(pick([3,5,7,9])*10 + pick([0,2,4,6,8])) },
+   { n:'Darab 4', t:1, h:'Ganda dua, ganda dua lagi!', i:'Darab 4 sama seperti <b>ganda dua</b>, kemudian <b>ganda dua sekali lagi</b>.', tip:'💡 4 = 2 × 2.',
+     ex:()=>B.times4(13), g:()=>B.times4(ri(6,25)) },
+   { n:'Cabaran Akhir', t:0, h:'Ganda atau separuh?', i:'Campuran ganda, hampir ganda, separuh dan darab 4.', tip:'👑 Level cabaran: masa lebih singkat!',
+     ex:()=>B.times4(17), g:mix(()=>B.double(riNo10(13,49),true), ()=>B.half(ri(11,49)*2), ()=>B.times4(ri(6,25)), ()=>{ const a=riNo10(11,40); return B.nearDouble(a,a+1); }) },
+ ]},
+
+ { name:'Sifir 9 Jari', icon:'🙌', color:'#d3f0ff', desc:'Rahsia sifir 9 menggunakan 10 jari',
+   theme:['#5ec8ff','#d3f0ff','#ffb000',0x6fd36a,0xffb000], levels:[
+   { n:'Jari Ajaib', t:1, h:'Lipat jari, kira kiri dan kanan!', i:'Angkat <b>10 jari</b>. Untuk 9 × n, lipat jari ke-<b>n</b>. Jari di <b>kiri</b> = puluh, jari di <b>kanan</b> = sa.', tip:'💡 9 × 3: lipat jari ke-3 → 2 di kiri, 7 di kanan = 27.',
+     ex:()=>B.nine(3), g:()=>B.nine(ri(2,5)) },
+   { n:'Jari 6 hingga 10', t:0, h:'Lipat jari ke-n!', i:'Teknik sama untuk 9 × 6 hingga 9 × 10.', tip:'💡 9 × 10: lipat jari ke-10 → 9 di kiri, 0 di kanan = 90.',
+     ex:()=>B.nine(7), g:()=>B.nine(ri(6,10)) },
+   { n:'Bolak-balik', t:0, h:'7 × 9 sama dengan 9 × 7!', i:'Tertukar susunan? Tiada masalah — 7 × 9 sama dengan 9 × 7.', tip:'💡 Darab boleh ditukar susunan.',
+     ex:()=>B.nine(8,true), g:()=>B.nine(ri(2,10), Math.random()<.5) },
+   { n:'Rahsia Digit', t:1, h:'Digit jawapan campur jadi 9!', i:'Perasan tak? Digit jawapan sifir 9 sentiasa <b>campur jadi 9</b>: 18 (1+8), 27 (2+7), 36 (3+6)…', tip:'💡 Guna rahsia ini untuk semak jawapan!',
+     ex:()=>B.nine(6), g:()=>B.nine(ri(2,10), Math.random()<.5) },
+   { n:'Nombor Hilang', t:1, h:'Digit puluh + 1 = jari dilipat!', i:'9 × ? = 54. Digit puluh <b>5</b> = jari di kiri. Jadi jari yang dilipat ialah ke-<b>6</b>!', tip:'💡 Jawapan = digit puluh + 1.',
+     ex:()=>B.nineMissing(6), g:()=>B.nineMissing(ri(2,10)) },
+   { n:'Bahagi 9', t:1, h:'Digit puluh tambah 1!', i:'63 ÷ 9 sama dengan soalan 9 × ? = 63. Digit puluh <b>6</b> + 1 = <b>7</b>.', tip:'💡 Bahagi ialah darab terbalik.',
+     ex:()=>B.nineDiv(7), g:()=>B.nineDiv(ri(2,10)) },
+   { n:'Campuran Jari', t:0, h:'Darab, hilang atau bahagi?', i:'Campuran darab, nombor hilang dan bahagi 9.', tip:'💡 Gunakan jari kamu!',
+     ex:()=>B.nineMissing(8), g:mix(()=>B.nine(ri(2,10),Math.random()<.5), ()=>B.nineMissing(ri(2,10)), ()=>B.nineDiv(ri(2,10))) },
+   { n:'9 × Belasan', t:1, h:'Darab 10, kemudian tolak sekali!', i:'Jari tidak cukup? 9 = 10 − 1. Jadi 9 × 12 = 120 − 12 = <b>108</b>.', tip:'💡 Darab 10, tolak nombor itu sekali.',
+     ex:()=>B.times9(12), g:()=>B.times9(ri(11,15)) },
+   { n:'Sifir 9 Laju', t:0, h:'Laju! Guna jari!', i:'Semua sifir 9 dari 2 hingga 10. Masa makin singkat!', tip:'💡 Rahsia: digit campur jadi 9.',
+     ex:()=>B.nine(9), g:()=>B.nine(ri(2,10), Math.random()<.5) },
+   { n:'Cabaran Akhir', t:0, h:'Juara sifir 9!', i:'Semua teknik sifir 9 bercampur.', tip:'👑 Level cabaran: masa lebih singkat!',
+     ex:()=>B.nineDiv(4), g:mix(()=>B.nine(ri(2,10),true), ()=>B.nineMissing(ri(2,10)), ()=>B.nineDiv(ri(2,10)), ()=>B.times9(ri(11,15))) },
+ ]},
+
+ { name:'Darab Guna 10', icon:'🔟', color:'#fff1b8', desc:'Darab 10, 100, 5, 50, 9 dan 11 dengan pantas',
+   theme:['#ffd56b','#fff4d1','#ff5a5f',0x8fd65e,0xff5a5f], levels:[
+   { n:'Darab 10', t:1, h:'Tambah 0 di belakang!', i:'Bila darab <b>10</b>, tambah satu <b>0</b> di belakang nombor itu. Mudah!', tip:'💡 Setiap digit melompat satu tempat ke kiri.',
+     ex:()=>B.times10(23,10), g:()=>B.times10(ri(3,99),10) },
+   { n:'Darab 100', t:1, h:'Tambah 00 di belakang!', i:'Bila darab <b>100</b>, tambah dua <b>00</b> di belakang.', tip:'💡 100 = 10 × 10, jadi dua sifar.',
+     ex:()=>B.times10(7,100), g:()=>B.times10(ri(2,99),100) },
+   { n:'Darab 20 & 30', t:1, h:'Darab digit, kemudian tambah 0!', i:'20 = 2 × 10. Jadi darab <b>2</b> dahulu, kemudian <b>tambah 0</b>.', tip:'💡 6 × 30 → 6 × 3 = 18 → 180.',
+     ex:()=>B.timesTens(6,30), g:()=>{ const m=pick([20,30]); return B.timesTens(m===20?ri(2,15):ri(2,9), m); } },
+   { n:'Darab 5', t:1, h:'Darab 10, kemudian separuh!', i:'5 ialah <b>separuh daripada 10</b>. Jadi darab 10 dahulu, kemudian <b>bahagi 2</b>.', tip:'💡 14 × 5 → 140 → 70.',
+     ex:()=>B.times5(14), g:()=>B.times5(ri(2,12)*2) },
+   { n:'Darab 5 Ganjil', t:0, h:'Darab 10, kemudian separuh!', i:'Nombor ganjil pun boleh: 13 × 5 → 130 → separuh = 65.', tip:'💡 Separuh 130 = 50 + 15 = 65.',
+     ex:()=>B.times5(13), g:()=>B.times5(ri(5,14)*2+1) },
+   { n:'Darab 50', t:1, h:'Darab 100, kemudian separuh!', i:'50 ialah <b>separuh daripada 100</b>. Darab 100 dahulu, kemudian bahagi 2.', tip:'💡 8 × 50 → 800 → 400.',
+     ex:()=>B.times50(8), g:()=>B.times50(ri(2,12)*2) },
+   { n:'Darab 9', t:1, h:'Darab 10, tolak sekali!', i:'9 = 10 − 1. Darab <b>10</b> dahulu, kemudian <b>tolak</b> nombor itu sekali.', tip:'💡 7 × 9 → 70 − 7 = 63.',
+     ex:()=>B.times9(7), g:()=>B.times9(ri(3,15)) },
+   { n:'Darab 11', t:1, h:'Darab 10, tambah sekali!', i:'11 = 10 + 1. Darab <b>10</b> dahulu, kemudian <b>tambah</b> nombor itu sekali.', tip:'💡 23 × 11 → 230 + 23 = 253.',
+     ex:()=>B.times11(23), g:()=>B.times11(ri(3,45)) },
+   { n:'9 atau 11?', t:0, h:'9 → tolak, 11 → tambah!', i:'Campuran darab 9 dan darab 11. Ingat: 9 tolak, 11 tambah!', tip:'💡 Darab 10 dahulu untuk kedua-duanya.',
+     ex:()=>B.times9(14), g:mix(()=>B.times9(ri(3,15)), ()=>B.times11(ri(3,45))) },
+   { n:'Cabaran Akhir', t:0, h:'Semua guna 10!', i:'Darab 10, 100, 5, 50, 9 dan 11 bercampur.', tip:'👑 Level cabaran: masa lebih singkat!',
+     ex:()=>B.times50(6), g:mix(()=>B.times10(ri(11,99),pick([10,100])), ()=>B.times5(ri(5,29)), ()=>B.times50(ri(2,12)*2), ()=>B.times9(ri(3,15)), ()=>B.times11(ri(3,45))) },
+ ]},
+];
+// lengkapkan medan show/full
+function norm(q){ q.show = q.show || `${q.q} = ?`; q.full = q.full || `${q.q} = ${q.ans}`; return q; }
+
+const NQ = 8, NL = 10;
+const limitFor = lv => Math.round(20 - lv * 0.9);   // 20s → 12s
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const KEY = 'kiraLaju.v2';
+function defState(){ return { stars:GAMES.map(()=>Array(NL).fill(0)), best:GAMES.map(()=>Array(NL).fill(0)), sound:true, santai:false }; }
+function loadState(){
+  const d = defState();
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.stars)) return { ...d, ...s,
+      stars: d.stars.map((row,g)=>row.map((v,i)=>((s.stars[g]||[])[i]|0))),
+      best: d.best.map((row,g)=>row.map((v,i)=>((s.best||[])[g]||[])[i]|0)) };
+  } catch (e) {}
+  return d;
+}
+function saveState(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const S = loadState();
+
+/* =========================================================
+   AUDIO (WebAudio synth)
+   ========================================================= */
+let ac = null;
+function ensureAudio(){
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch (e) { ac = null; }
+}
+function tone(f, dur=.15, type='sine', vol=.18, when=0, slide=null){
+  if (!S.sound || !ac) return;
+  try {
+    const t0 = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + .05);
+  } catch (e) {}
+}
+const sfx = {
+  click(){ tone(660,.07,'triangle',.12); },
+  correct(){ [523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.16,i*.07)); },
+  wrong(){ tone(330,.18,'square',.07); tone(220,.3,'square',.07,.14,160); },
+  tick(){ tone(1200,.05,'sine',.08); },
+  star(i){ tone(784+i*200,.25,'triangle',.18); tone(1568+i*400,.2,'sine',.06,.03); },
+  win(){ [523,659,784,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.15,i*.11)); },
+  whoosh(){ tone(300,.25,'sine',.08,0,900); },
+};
+
+/* =========================================================
+   DOM HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const screens = { menu:$('scr-menu'), map:$('scr-map'), intro:$('scr-intro'), play:$('scr-play'), result:$('scr-result') };
+let screen = 'menu';
+function show(name){ screen = name; for (const k in screens) screens[k].classList.toggle('active', k === name); layoutDirty = true; }
+const starStr = n => [0,1,2].map(i=>`<span class="${i<n?'star-on':'star-off'}">★</span>`).join('');
+let G = 0, cur = 0;                      // game & level semasa
+const LV = () => GAMES[G].levels[cur];
+const unlocked = (g, i) => i === 0 || S.stars[g][i-1] >= 1;
+const gameStars = g => S.stars[g].reduce((a,b)=>a+b,0);
+const nextLevel = g => { const i = S.stars[g].findIndex((s,i)=>unlocked(g,i) && s===0); return i < 0 ? -1 : i; };
+
+function setTheme(g){
+  const th = GAMES[g].theme;
+  document.documentElement.style.setProperty('--sky1', th[0]);
+  document.documentElement.style.setProperty('--sky2', th[1]);
+  document.documentElement.style.setProperty('--accent', th[2]);
+  if (W3) W3.theme(th[3], th[4]);
+}
+function syncSoundUI(){
+  $('btnSoundMenu').textContent = S.sound ? '🔊' : '🔇';
+  $('swSound').classList.toggle('on', S.sound);
+  $('swSantai').classList.toggle('on', S.santai);
+}
+
+/* bubble */
+const bubble = $('bubble');
+let bubbleTimer = 0;
+function say(text, ms=0){
+  bubble.innerHTML = text; bubble.classList.add('show');
+  clearTimeout(bubbleTimer);
+  if (ms) bubbleTimer = setTimeout(()=>bubble.classList.remove('show'), ms);
+}
+function hush(){ bubble.classList.remove('show'); clearTimeout(bubbleTimer); }
+
+/* =========================================================
+   MENU (pilih game) & PETA LEVEL
+   ========================================================= */
+function renderMenu(){
+  const box = $('gameList'); box.innerHTML = '';
+  const total = GAMES.reduce((a,g,i)=>a+gameStars(i),0);
+  $('totalStars').textContent = `⭐ ${total} / ${GAMES.length*NL*3}`;
+  GAMES.forEach((gm,g)=>{
+    const st = gameStars(g), done = S.stars[g].filter(s=>s>0).length;
+    const b = document.createElement('button');
+    b.className = 'gcard'; b.style.setProperty('--gc', gm.color);
+    b.innerHTML = `<span class="gi">${gm.icon}</span>
+      <span class="gt"><b>${g+1}. ${gm.name}</b><span>${gm.desc}</span><div class="bar"><i style="width:${done*10}%"></i></div></span>
+      <span class="gp">⭐ ${st}/30<br><span style="font-weight:500;color:#7a879c">${done}/10 level</span></span>`;
+    b.setAttribute('aria-label', `Game ${g+1}: ${gm.name}, ${done} daripada 10 level selesai`);
+    b.onclick = () => { ensureAudio(); sfx.click(); openMap(g); };
+    box.appendChild(b);
+  });
+}
+function goMenu(){
+  hush(); setTheme(G); renderMenu(); show('menu');
+  setTimeout(()=>{ if (screen === 'menu') say('Hai! Saya Cikgu Kiko 🦉 Pilih satu game!', 3500); }, 400);
+}
+function openMap(g){
+  G = g; setTheme(g); hush();
+  const gm = GAMES[g];
+  $('mapName').textContent = `${gm.icon} ${gm.name}`;
+  $('mapStars').textContent = `⭐ ${gameStars(g)} / 30`;
+  const nx = nextLevel(g);
+  $('mapInfo').textContent = nx < 0 ? '🏆 Semua level selesai! Kumpul 3 bintang di setiap level.' : `Level ${nx+1}: ${gm.levels[nx].n}. Dapat ≥ 1 bintang untuk buka level seterusnya.`;
+  const box = $('levelMap'); box.innerHTML = '';
+  gm.levels.forEach((L,i)=>{
+    const lock = !unlocked(g,i), b = document.createElement('button');
+    b.className = 'lt' + (lock?' locked':'') + (S.stars[g][i]>0?' done':'') + (i===nx?' next':'') + (i===NL-1?' boss':'');
+    b.innerHTML = `<span class="n">${lock?'🔒':i+1}</span><span class="ln">${L.n}</span><span class="st">${starStr(S.stars[g][i])}</span>`;
+    b.title = L.n;
+    b.setAttribute('aria-label', `Level ${i+1}: ${L.n}${lock?' (berkunci)':''}`);
+    b.onclick = () => {
+      ensureAudio();
+      if (lock){ sfx.wrong(); say(`Dapatkan sekurang-kurangnya 1 bintang di Level ${i} dahulu!`, 2200); W3 && W3.react('sad'); return; }
+      sfx.click(); openIntro(i);
+    };
+    box.appendChild(b);
+  });
+  show('map');
+  setTimeout(()=>{ if (screen === 'map') say(nx < 0 ? 'Hebat! Kamu juara game ini! 🏆' : `Jom ke Level ${nx+1}!`, 2500); }, 300);
+}
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+let introStep = 0, introData = null;
+function fingersHTML(fold){
+  let h = '<div class="fingers">';
+  for (let i=1;i<=10;i++){ if (i===6) h += '<span class="gap"></span>'; h += `<span class="f${i===fold?' fold':''}"><span class="lbl">${i}</span></span>`; }
+  return h + '</div>';
+}
+function openIntro(i){
+  cur = i; setTheme(G);
+  const L = LV(), gm = GAMES[G];
+  introData = norm(L.ex());
+  introStep = 0;
+  $('introTag').textContent = `${gm.icon} ${gm.name} • Level ${i+1}/10`;
+  $('introName').textContent = L.n;
+  $('introIdea').innerHTML = L.i;
+  $('introEq').textContent = introData.show;
+  $('introVisual').innerHTML = introData.visual ? fingersHTML(introData.visual.fold) : '';
+  $('introSteps').innerHTML = '';
+  $('introTip').innerHTML = `${L.tip} <br>⏱️ Masa: <b>${limitFor(i)} saat</b> setiap soalan.`;
+  $('introStars').innerHTML = starStr(S.stars[G][i]);
+  $('btnStep').textContent = 'Langkah seterusnya ▶';
+  $('btnShowAll').style.display = '';
+  show('intro');
+  if (L.t){ say(`Teknik baru: <b>${L.n}</b>! Tekan butang untuk lihat langkah.`, 3500); }
+  else { while (introStep < introData.steps.length) revealStep(true); say('Ingat teknik ini? Jom mula!', 2500); }
+  W3 && W3.react('happy');
+}
+function revealStep(quiet){
+  const steps = introData.steps;
+  if (introStep < steps.length){
+    const li = document.createElement('li');
+    li.dataset.n = introStep + 1; li.innerHTML = steps[introStep];
+    $('introSteps').appendChild(li); introStep++;
+    if (!quiet){ sfx.click(); li.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
+    if (introStep === steps.length){
+      $('introEq').innerHTML = `<span style="color:var(--good)">${introData.full}</span>`;
+      $('btnStep').textContent = 'Mula Latihan! 🚀';
+      $('btnShowAll').style.display = 'none';
+      if (!quiet){ say('Senang kan? Sekarang giliran kamu!', 2500); W3 && W3.react('happy'); }
+    }
+  } else startLevel();
+}
+
+/* =========================================================
+   PLAY
+   ========================================================= */
+let qs = [], qi = 0, nCorrect = 0, score = 0, times = [], results = [], LIMIT = 20;
+let qElapsed = 0, answered = true, paused = false, lastTickSec = -1, pendingNext = false, autoTimer = 0;
+
+function genQuestions(g, i){
+  const L = GAMES[g].levels[i], out = [], seen = new Set();
+  for (let k=0; k<NQ; k++){
+    let q, tries = 0;
+    do { q = norm(L.g()); tries++; } while (seen.has(q.show) && tries < 40);
+    seen.add(q.show);
+    const opts = new Set([q.ans]);
+    for (const w of q.wrong){ if (opts.size >= 4) break; if (Number.isInteger(w) && w >= 0 && w !== q.ans) opts.add(w); }
+    let d = 1; while (opts.size < 4){ const c = q.ans + (d % 2 ? 1 : -1) * Math.ceil(d/2) * (d>4?10:2); if (c >= 0) opts.add(c); d++; }
+    q.opts = [...opts].sort(()=>Math.random()-.5);
+    out.push(q);
+  }
+  return out;
+}
+function startLevel(){
+  ensureAudio(); sfx.whoosh();
+  qs = genQuestions(G, cur); qi = 0; nCorrect = 0; score = 0; times = []; results = [];
+  LIMIT = limitFor(cur);
+  $('playName').textContent = `${GAMES[G].icon} ${cur+1}. ${LV().n}`;
+  $('scorePill').textContent = '⭐ 0';
+  show('play'); paused = false;
+  nextQuestion();
+}
+function renderDots(){
+  $('dots').innerHTML = qs.map((q,k)=>`<i class="${k<results.length ? (results[k]?'ok':'no') : (k===qi?'cur':'')}"></i>`).join('');
+}
+function nextQuestion(){
+  clearTimeout(autoTimer); pendingNext = false;
+  if (qi >= NQ) return finishLevel();
+  const q = qs[qi];
+  $('question').innerHTML = `<small>Soalan ${qi+1} / ${NQ}</small>${q.show}`;
+  const box = $('answers'); box.innerHTML = '';
+  q.opts.forEach((v,k)=>{
+    const b = document.createElement('button');
+    b.className = 'ans'; b.dataset.v = v;
+    b.innerHTML = `<span class="k">${'ABCD'[k]}</span>${v}`;
+    b.onclick = () => choose(v);
+    box.appendChild(b);
+  });
+  $('feedback').className = 'feedback';
+  $('playCard').classList.remove('fb'); layoutDirty = true;
+  $('timer').classList.toggle('off', S.santai);
+  $('timer').classList.remove('warn');
+  $('timerFill').style.transform = 'scaleX(1)';
+  qElapsed = 0; lastTickSec = -1; answered = false;
+  renderDots();
+  say(qi === 0 ? `Ingat: ${LV().h}` : pick(['Kamu boleh!','Fikir guna teknik tadi 🤔','Laju tapi teliti!', LV().h]), 2600);
+  W3 && W3.react('think');
+}
+function choose(v){
+  if (answered || paused) return;
+  ensureAudio();
+  resolve(v === qs[qi].ans, v, false);
+}
+function resolve(ok, v, timeout){
+  answered = true;
+  const q = qs[qi], t = qElapsed;
+  times.push(Math.min(t, LIMIT)); results.push(ok);
+  [...$('answers').children].forEach(b=>{
+    const bv = +b.dataset.v;
+    if (bv === q.ans) b.classList.add('correct');
+    else if (bv === v) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  let pts = 0, fast = false;
+  if (ok){
+    nCorrect++;
+    const bonus = S.santai ? 0 : Math.round(50 * Math.max(0, (LIMIT - t) / LIMIT));
+    fast = !S.santai && t < 5;
+    pts = 100 + bonus; score += pts;
+    $('scorePill').textContent = `⭐ ${score}`;
+    sfx.correct(); W3 && W3.react('happy');
+    say(pick(['Hebat! 🎉','Pandai! 👏','Laju betul! ⚡','Syabas! 🌟','Mantap!']), 1500);
+  } else {
+    sfx.wrong(); W3 && W3.react('sad');
+    say(timeout ? 'Masa tamat! Jom lihat caranya.' : 'Tak apa, kita belajar caranya!', 2200);
+  }
+  renderDots();
+  const fb = $('feedback');
+  const stepsHTML = `<ol class="steps">${q.steps.map((s,k)=>`<li data-n="${k+1}">${s}</li>`).join('')}</ol>`;
+  const vis = (!ok && q.visual) ? fingersHTML(q.visual.fold) : '';
+  if (ok){
+    fb.innerHTML = `<h3>✅ Betul! <span class="badge">+${pts}</span>${fast?'<span class="badge">⚡ Kilat!</span>':''}</h3>
+      <p class="sub"><b>${q.full}</b></p>${stepsHTML}
+      <div class="row"><button class="btn green" id="btnNext">Seterusnya ▶</button></div>`;
+  } else {
+    fb.innerHTML = `<h3>${timeout ? '⏰ Masa tamat!' : '❌ Alamak!'}</h3>
+      <p class="sub">Jawapan betul: <b>${q.full}</b>. Begini cara kira laju:</p>${vis}${stepsHTML}
+      <div class="row"><button class="btn" id="btnNext">Faham! Seterusnya ▶</button></div>`;
+  }
+  const qid = qi;
+  setTimeout(()=>{
+    if (qid !== qi || qs[qi] !== q || screen !== 'play') return; // q check: a restart resets qi to 0
+    fb.className = 'feedback show ' + (ok ? 'good' : 'bad');
+    $('playCard').classList.add('fb'); layoutDirty = true;
+    $('btnNext').onclick = advance;
+  }, ok ? 500 : 900);
+  if (ok) autoTimer = setTimeout(()=>{ if (paused) pendingNext = true; else advance(); }, 2600);
+}
+function advance(){
+  if (!answered || qi >= NQ) return;
+  clearTimeout(autoTimer); sfx.click();
+  qi++; nextQuestion();
+}
+function finishLevel(){
+  hush();
+  const stars = nCorrect >= NQ ? 3 : nCorrect >= 7 ? 2 : nCorrect >= 5 ? 1 : 0;
+  const isNew = stars > S.stars[G][cur];
+  S.stars[G][cur] = Math.max(S.stars[G][cur], stars);
+  S.best[G][cur] = Math.max(S.best[G][cur], score);
+  saveState();
+  $('resTag').textContent = `${GAMES[G].icon} ${GAMES[G].name} • Level ${cur+1}: ${LV().n}`;
+  $('resTitle').textContent = ['Cuba lagi, ya! 💪','Bagus! 👍','Hebat! 🎉','Sempurna! 🏆'][stars];
+  $('resCorrect').textContent = `${nCorrect}/${NQ}`;
+  $('resScore').textContent = score;
+  $('resTime').textContent = (times.reduce((a,b)=>a+b,0) / times.length).toFixed(1) + 's';
+  const spans = [...$('resStars').children]; spans.forEach(s=>s.classList.remove('on'));
+  let note = '';
+  if (stars === 0) note = 'Perlu sekurang-kurangnya <b>5 betul</b> untuk buka level seterusnya. Baca semula teknik dan cuba lagi!';
+  else if (cur === NL-1) note = `🏆 Kamu tamatkan game <b>${GAMES[G].name}</b>! Cuba game lain pula.`;
+  else note = (isNew ? '🌟 Rekod baru! ' : '') + `Level ${cur+2} sudah dibuka!`;
+  if (stars > 0 && stars < 3) note += ' Jawab semua 8 betul untuk 3 bintang.';
+  $('resNote').innerHTML = note;
+  const btnN = $('btnResNext');
+  btnN.style.display = stars > 0 ? '' : 'none';
+  btnN.textContent = cur < NL-1 ? 'Level seterusnya ▶' : 'Pilih game lain ▶';
+  show('result');
+  stars ? sfx.win() : sfx.wrong();
+  W3 && W3.react(stars ? 'happy' : 'sad');
+  spans.forEach((s,k)=>{ if (k < stars) setTimeout(()=>{ s.classList.add('on'); sfx.star(k); W3 && W3.confetti(); }, 500 + k*450); });
+  setTimeout(()=>say(stars ? 'Teruskan, kamu makin laju!' : 'Jangan putus asa. Cuba sekali lagi!', 3000), 600);
+}
+
+/* pause */
+function pause(){
+  if (screen !== 'play' || paused) return;
+  paused = true; $('pauseModal').classList.add('show'); syncSoundUI(); hush(); sfx.click();
+}
+function resume(){
+  if (!paused) return;
+  paused = false; $('pauseModal').classList.remove('show'); sfx.click();
+  if (pendingNext){ pendingNext = false; advance(); }
+}
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+$('btnSoundMenu').onclick = () => { S.sound = !S.sound; saveState(); syncSoundUI(); ensureAudio(); sfx.click(); };
+$('btnMapBack').onclick = () => { sfx.click(); goMenu(); };
+$('btnIntroBack').onclick = () => { sfx.click(); openMap(G); };
+$('btnStep').onclick = () => { ensureAudio(); revealStep(); };
+$('btnShowAll').onclick = () => { ensureAudio(); while (introStep < introData.steps.length) revealStep(); };
+$('btnPause').onclick = pause;
+$('btnResume').onclick = resume;
+$('swSound').onclick = () => { S.sound = !S.sound; saveState(); syncSoundUI(); sfx.click(); };
+$('swSantai').onclick = () => { S.santai = !S.santai; saveState(); syncSoundUI(); $('timer').classList.toggle('off', S.santai); sfx.click(); };
+$('btnRestart').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); clearTimeout(autoTimer); startLevel(); };
+$('btnQuit').onclick = () => { paused = false; $('pauseModal').classList.remove('show'); clearTimeout(autoTimer); answered = true; openMap(G); };
+$('btnResMenu').onclick = () => { sfx.click(); openMap(G); };
+$('btnResRetry').onclick = () => { sfx.click(); startLevel(); };
+$('btnResNext').onclick = () => { sfx.click(); cur < NL-1 ? openIntro(cur + 1) : goMenu(); };
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (screen === 'play'){
+    if (k === 'escape' || k === 'p'){ paused ? resume() : pause(); e.preventDefault(); return; }
+    if (paused) return;
+    const idx = ['1','2','3','4'].indexOf(k) >= 0 ? ['1','2','3','4'].indexOf(k) : ['a','b','c','d'].indexOf(k);
+    if (!answered && idx >= 0){ const b = $('answers').children[idx]; if (b) b.click(); }
+    else if (answered && (k === 'enter' || k === ' ')){ advance(); e.preventDefault(); }
+  } else if (screen === 'intro' && (k === 'enter' || k === ' ')){ e.preventDefault(); $('btnStep').click(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && screen === 'play' && !answered) pause(); });
+window.addEventListener('resize', () => { layoutDirty = true; });
+
+/* =========================================================
+   MAIN LOOP (timer + 3D)
+   ========================================================= */
+let layoutDirty = true, last = performance.now();
+function loop(now){
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  if (screen === 'play' && !answered && !paused){
+    qElapsed += dt;
+    if (!S.santai){
+      const left = Math.max(0, LIMIT - qElapsed);
+      $('timerFill').style.transform = `scaleX(${left / LIMIT})`;
+      $('timer').classList.toggle('warn', left <= 5);
+      const sec = Math.ceil(left);
+      if (left <= 5 && sec !== lastTickSec && sec > 0){ lastTickSec = sec; sfx.tick(); }
+      if (left <= 0) resolve(false, null, true);
+    }
+  }
+  if (W3) W3.frame(dt, now / 1000);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   3D SCENE (three.js) — pulau terapung + Cikgu Kiko si burung hantu
+   ========================================================= */
+let W3 = null;
+async function init3D(){
+  let THREE;
+  try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js'); }
+  catch (e) { console.warn('three.js tidak dapat dimuatkan; teruskan tanpa 3D.'); return null; }
+  try { await Promise.race([document.fonts.load('700 80px Fredoka'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+
+  const canvas = $('bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, .1, 200);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa77, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  sun.position.set(5, 10, 6); sun.castShadow = true;
+  sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera, { left:-7, right:7, top:7, bottom:-7, near:1, far:30 });
+  scene.add(sun);
+
+  const M = (c, o={}) => new THREE.MeshStandardMaterial({ color:c, roughness:.8, flatShading:true, ...o });
+  const mesh = (geo, mat, cast=true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; return m; };
+
+  /* island */
+  const world = new THREE.Group(); scene.add(world);
+  const grassMat = M(0x7ed957), stageMat = M(0xff8a3d, { roughness:.6 });
+  const grass = mesh(new THREE.CylinderGeometry(4.3, 4.0, .55, 10), grassMat, false); grass.position.y = -.28; world.add(grass);
+  const dirt = mesh(new THREE.ConeGeometry(4.0, 3.2, 10), M(0xa86b3c), false); dirt.rotation.x = Math.PI; dirt.position.y = -2.15; world.add(dirt);
+  const rock = mesh(new THREE.ConeGeometry(1.2, 1.4, 6), M(0x8a5530), false); rock.rotation.x = Math.PI; rock.position.set(.6,-4.0,.3); world.add(rock);
+  const stage = mesh(new THREE.CylinderGeometry(1.5, 1.65, .32, 28), stageMat); stage.position.y = .16; world.add(stage);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.52, .07, 8, 40), M(0xffd447, { roughness:.4, metalness:.2 }));
+  ring.rotation.x = Math.PI/2; ring.position.y = .33; world.add(ring);
+
+  const leafMats = [M(0x3fbf5f), M(0x58c96a), M(0x2fae55)];
+  function tree(x, z, s){
+    const g = new THREE.Group();
+    const tr = mesh(new THREE.CylinderGeometry(.12, .16, .7, 6), M(0x8b5a2b)); tr.position.y = .35; g.add(tr);
+    const c1 = mesh(new THREE.ConeGeometry(.7, 1.1, 7), pick(leafMats)); c1.position.y = 1.1; g.add(c1);
+    const c2 = mesh(new THREE.ConeGeometry(.5, .9, 7), pick(leafMats)); c2.position.y = 1.65; g.add(c2);
+    g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = Math.random()*6; world.add(g); return g;
+  }
+  [[-3,-1.4,1],[3.1,-1.2,1.15],[-2.2,-2.6,.9],[2.3,-2.7,.8],[-3.4,1.2,.75],[3.5,1.0,.7]].forEach(p=>tree(...p));
+  const flowerCols = [0xff6f91,0xffd447,0xffffff,0x9b5cff,0xff8a3d];
+  for (let k=0;k<16;k++){
+    const a = Math.random()*Math.PI*2, r = 2.0 + Math.random()*1.9;
+    const f = mesh(new THREE.SphereGeometry(.09, 6, 5), M(pick(flowerCols)));
+    f.position.set(Math.cos(a)*r, .08, Math.sin(a)*r); world.add(f);
+  }
+  // papan hitam dengan simbol matematik
+  const boardTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 160; const x = c.getContext('2d');
+    x.fillStyle = '#2f5d50'; x.fillRect(0,0,256,160); x.strokeStyle = '#c8945a'; x.lineWidth = 14; x.strokeRect(0,0,256,160);
+    x.fillStyle = '#fff'; x.font = '700 58px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+ − × ÷', 128, 84);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const board = new THREE.Group();
+  const bp = mesh(new THREE.BoxGeometry(1.6, 1.0, .08), [M(0x8b5a2b),M(0x8b5a2b),M(0x8b5a2b),M(0x8b5a2b),new THREE.MeshStandardMaterial({ map:boardTex, roughness:.9 }),M(0x8b5a2b)]);
+  bp.position.y = 1.3; board.add(bp);
+  [-.6,.6].forEach(x=>{ const l = mesh(new THREE.CylinderGeometry(.05,.05,1.0,5), M(0x8b5a2b)); l.position.set(x,.5,0); board.add(l); });
+  board.position.set(-2.4, 0, -.2); board.rotation.y = .5; world.add(board);
+
+  /* clouds */
+  const clouds = [];
+  const cloudMat = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:1, flatShading:true });
+  for (let k=0;k<6;k++){
+    const g = new THREE.Group();
+    for (let j=0;j<4;j++){ const s = new THREE.Mesh(new THREE.IcosahedronGeometry(.5 + Math.random()*.4, 0), cloudMat); s.position.set(j*.6 - .9, Math.random()*.3, Math.random()*.3); g.add(s); }
+    g.position.set(-14 + k*5.5, 3 + Math.random()*4, -8 - Math.random()*6); g.userData.v = .2 + Math.random()*.3;
+    scene.add(g); clouds.push(g);
+  }
+
+  /* floating number cubes */
+  function symTex(sym, col){
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = col; x.fillRect(0,0,128,128);
+    x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0,0,128,18);
+    x.fillStyle = '#fff'; x.font = '700 84px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 8; x.strokeStyle = 'rgba(0,0,0,.18)'; x.strokeText(sym, 64, 70); x.fillText(sym, 64, 70);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const cubeSyms = ['1','+','5','×','9','=','3','÷','7','−','2','8'];
+  const cubeCols = ['#ff6f91','#ffb000','#3d8bff','#2fbf71','#9b5cff','#ff8a3d'];
+  const cubes = cubeSyms.map((s,k)=>{
+    const m = mesh(new THREE.BoxGeometry(.62,.62,.62), new THREE.MeshStandardMaterial({ map:symTex(s, cubeCols[k%cubeCols.length]), roughness:.5 }));
+    m.userData = { a: k/cubeSyms.length*Math.PI*2, r: 5.2 + (k%3)*.7, y: .6 + (k%4)*.75, sp: .12 + (k%3)*.04, ph: Math.random()*6 };
+    scene.add(m); return m;
+  });
+
+  /* owl — Cikgu Kiko */
+  const owl = new THREE.Group(); world.add(owl); owl.position.y = .32;
+  const brown = M(0x9a6a3f), cream = M(0xffe7c2), orange = M(0xffa53d), white = M(0xffffff, { flatShading:false, roughness:.3 }),
+        black = M(0x1d2433, { flatShading:false, roughness:.2 }), capMat = M(0x2b3550);
+  const body = mesh(new THREE.SphereGeometry(.8, 14, 10), brown); body.scale.set(1, 1.08, .95); body.position.y = .88; owl.add(body);
+  const belly = mesh(new THREE.SphereGeometry(.56, 12, 9), cream); belly.scale.set(1, 1.1, .5); belly.position.set(0, .78, .52); owl.add(belly);
+  const head = new THREE.Group(); head.position.y = 1.78; owl.add(head);
+  const hd = mesh(new THREE.SphereGeometry(.64, 14, 10), brown); hd.scale.set(1.05, .95, 1); head.add(hd);
+  const face = mesh(new THREE.SphereGeometry(.5, 12, 9), cream); face.scale.set(1.15, .85, .45); face.position.set(0, -.02, .4); head.add(face);
+  const eyes = [], pupils = [];
+  [-1,1].forEach(s=>{
+    const e = new THREE.Group(); e.position.set(.24*s, .06, .56); head.add(e);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12), white); w.scale.z = .6; e.add(w);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 10), black); p.position.z = .1; e.add(p);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), white); hl.position.set(.04, .05, .2); p.add(hl);
+    eyes.push(e); pupils.push(p);
+    const tuft = mesh(new THREE.ConeGeometry(.13, .38, 5), brown); tuft.position.set(.42*s, .52, -.05); tuft.rotation.z = -.5*s; head.add(tuft);
+  });
+  const beak = mesh(new THREE.ConeGeometry(.09, .24, 5), orange); beak.rotation.x = Math.PI*.6; beak.position.set(0, -.14, .66); head.add(beak);
+  const cap = new THREE.Group(); cap.position.y = .56; head.add(cap);
+  const capTop = mesh(new THREE.BoxGeometry(.95, .07, .95), capMat); capTop.rotation.y = Math.PI/4; capTop.position.y = .12; cap.add(capTop);
+  const capBase = mesh(new THREE.CylinderGeometry(.36, .4, .2, 12), capMat); cap.add(capBase);
+  const tassel = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .32, 4), M(0xffd447)); tassel.position.set(.45, -.02, 0); cap.add(tassel);
+  const tasselEnd = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 5), M(0xffd447)); tasselEnd.position.set(.45, -.2, 0); cap.add(tasselEnd);
+  const wings = [-1,1].map(s=>{
+    const pv = new THREE.Group(); pv.position.set(.72*s, 1.25, 0); owl.add(pv);
+    const w = mesh(new THREE.SphereGeometry(.3, 10, 8), M(0x80562f)); w.scale.set(.55, 1.25, .9); w.position.set(.08*s, -.35, 0); pv.add(w);
+    pv.userData.s = s; return pv;
+  });
+  [-1,1].forEach(s=>{ const f = mesh(new THREE.SphereGeometry(.13, 8, 6), orange); f.scale.set(1.2,.5,1.4); f.position.set(.3*s, .08, .3); owl.add(f); });
+
+  /* confetti */
+  const confGeo = new THREE.PlaneGeometry(.12, .07);
+  const conf = [];
+  for (let k=0;k<90;k++){
+    const m = new THREE.Mesh(confGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(Math.random(), .85, .6), side:THREE.DoubleSide }));
+    m.visible = false; scene.add(m); conf.push({ m, v:new THREE.Vector3(), life:0, spin:new THREE.Vector3() });
+  }
+  let confIdx = 0;
+  function confetti(){
+    for (let k=0;k<30;k++){
+      const c = conf[confIdx++ % conf.length];
+      c.m.position.set((Math.random()-.5)*.6, 2.6, (Math.random()-.5)*.6);
+      c.v.set((Math.random()-.5)*5, 3 + Math.random()*3.5, (Math.random()-.5)*3 + 1);
+      c.spin.set(Math.random()*10, Math.random()*10, Math.random()*10);
+      c.life = 2.2; c.m.visible = true;
+    }
+  }
+
+  /* reactions */
+  let mood = 'idle', moodT = 0, blinkT = 2, pointer = { x:0, y:0 };
+  window.addEventListener('pointermove', e => { pointer.x = e.clientX / innerWidth * 2 - 1; pointer.y = e.clientY / innerHeight * 2 - 1; });
+  function react(m){ mood = m; moodT = 0; if (m === 'happy') confetti(); }
+
+  /* layout: letak burung hantu di ruang kosong antara HUD dan kad */
+  let view = { k:0, D:11 }, target = { k:0, D:11 };
+  function measure(){
+    const W = innerWidth, H = innerHeight;
+    const scr = screens[screen];
+    const card = scr.querySelector('.card');
+    let top = 0;
+    [...scr.children].forEach(el => { if (el.classList.contains('spacer') || el.classList.contains('card')) return; const r = el.getBoundingClientRect(); if (r.height) top = Math.max(top, r.bottom); });
+    top = Math.max(top, 36);
+    const bottom = card ? card.getBoundingClientRect().top : H;
+    const fh = Math.max(120, bottom - top);
+    const c = top + fh / 2;
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let D = 5.0 / ((fh / H) * 2 * tanH);
+    // pastikan pulau muat secara mendatar juga
+    const minD = 5.0 / (2 * tanH * (W / H)) ;
+    D = Math.max(D, minD * .9);
+    target.D = Math.min(26, Math.max(6.5, D));
+    target.k = H / 2 - c;
+  }
+  function resize(){
+    const W = innerWidth, H = innerHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    measure();
+  }
+  resize();
+  view.D = target.D; view.k = target.k;
+
+  function theme(g, s){ grassMat.color.setHex(g); stageMat.color.setHex(s); }
+
+  const headPos = new THREE.Vector3(), tmp = new THREE.Vector3();
+  function placeBubble(){
+    if (!bubble.classList.contains('show')) return;
+    owl.updateWorldMatrix(true, false);
+    headPos.set(0, 2.3, 0); owl.localToWorld(headPos);
+    tmp.copy(headPos).project(camera);
+    const x = (tmp.x + 1) / 2 * innerWidth, y = (1 - tmp.y) / 2 * innerHeight;
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    const off = Math.min(70, innerWidth * .1);
+    let left = x + off, top = y - bh + 10, mode = '';
+    if (left + bw > innerWidth - 10){
+      left = x - off - bw; mode = 'flip';
+      if (left < 10){ left = Math.max(10, Math.min(innerWidth - bw - 10, x - bw / 2)); top = y - bh - 30; mode = 'above'; }
+    }
+    top = Math.max(10, Math.min(innerHeight - bh - 10, top));
+    bubble.style.transform = `translate(${left}px, ${top}px)`;
+    bubble.classList.toggle('flip', mode === 'flip');
+    bubble.classList.toggle('above', mode === 'above');
+  }
+
+  function frame(dt, t){
+    if (layoutDirty){ resize(); layoutDirty = false; }
+    view.D += (target.D - view.D) * Math.min(1, dt * 4);
+    view.k += (target.k - view.k) * Math.min(1, dt * 4);
+    const W = innerWidth, H = innerHeight;
+    camera.position.set(Math.sin(t*.15)*.6, 1.4 + view.D * .3, view.D);
+    camera.lookAt(0, 1.4, 0);
+    camera.setViewOffset(W, H, 0, view.k, W, H);
+    camera.updateProjectionMatrix();
+
+    world.rotation.y = Math.sin(t * .2) * .12;
+    world.position.y = Math.sin(t * .8) * .06;
+
+    // owl animation
+    moodT += dt;
+    let jump = 0, sq = 1, headY = Math.sin(t*.7)*.15 + pointer.x*.25, headZ = 0, wingA = Math.sin(t*2)*.05;
+    if (mood === 'happy'){
+      const p = moodT;
+      jump = Math.max(0, Math.sin(p * 9)) * .55 * Math.max(0, 1 - p/1.4);
+      sq = 1 + Math.sin(p*18) * .06 * Math.max(0, 1 - p/1.4);
+      wingA = Math.sin(p * 30) * .7 * Math.max(0, 1 - p/1.4) + .3;
+      if (p > 1.5) mood = 'idle';
+    } else if (mood === 'sad'){
+      const p = moodT;
+      headY = Math.sin(p * 18) * .5 * Math.max(0, 1 - p/1.1);
+      headZ = -.12;
+      wingA = -.15;
+      if (p > 1.3) mood = 'idle';
+    } else if (mood === 'think'){
+      headZ = Math.sin(t*1.5)*.08 + .12;
+      if (moodT > 2.5) mood = 'idle';
+    }
+    owl.position.y = .32 + jump + Math.sin(t*2.2)*.02;
+    owl.scale.set(1/Math.sqrt(sq), sq, 1/Math.sqrt(sq));
+    head.rotation.y += (headY - head.rotation.y) * Math.min(1, dt * 10);
+    head.rotation.z += (headZ - head.rotation.z) * Math.min(1, dt * 6);
+    head.rotation.x = pointer.y * .12;
+    wings.forEach(w => w.rotation.z = w.userData.s * (wingA + .1));
+    blinkT -= dt;
+    const bl = blinkT < .12 ? .1 : 1; if (blinkT < 0) blinkT = 2 + Math.random()*3;
+    eyes.forEach(e => e.scale.y = bl);
+    pupils.forEach(p => { p.position.x = pointer.x * .05; p.position.y = -pointer.y * .04; });
+    cap.rotation.z = Math.sin(t*1.3)*.04;
+
+    cubes.forEach(c => {
+      const u = c.userData; u.a += u.sp * dt;
+      c.position.set(Math.cos(u.a) * u.r, u.y + Math.sin(t*1.2 + u.ph)*.25, Math.sin(u.a) * u.r * .45 - 3.2);
+      c.rotation.x += dt * .4; c.rotation.y += dt * .6;
+    });
+    clouds.forEach(c => { c.position.x += c.userData.v * dt; if (c.position.x > 18) c.position.x = -18; });
+    conf.forEach(c => {
+      if (c.life <= 0) return;
+      c.life -= dt; c.v.y -= 7 * dt;
+      c.m.position.addScaledVector(c.v, dt);
+      c.m.rotation.x += c.spin.x * dt; c.m.rotation.y += c.spin.y * dt;
+      if (c.life <= 0) c.m.visible = false;
+    });
+
+    renderer.render(scene, camera);
+    placeBubble();
+  }
+  return { frame, react, confetti, theme };
+}
+
+/* boot */
+syncSoundUI();
+renderMenu();
+setTheme(0);
+requestAnimationFrame(loop);
+bubble.style.transform = 'translate(16px, 120px)';
+goMenu();
+try { W3 = await init3D(); } catch (e) { console.warn('3D gagal dimulakan:', e); W3 = null; }
+if (W3){ setTheme(G); W3.react('happy'); }
+window.__kl = { S, GAMES, genQuestions, addTime(s){ qElapsed += s; }, ans(){ return qs[qi] && qs[qi].ans; }, get state(){ return { screen, G, cur, qi, nCorrect, score, answered }; } };
+</script>
+<div id="hakcipta">© 2026 Firdauspeace · Hak cipta terpelihara</div>
+<style>#hakcipta{position:fixed;left:0;right:0;bottom:calc(2px + env(safe-area-inset-bottom,0px));text-align:center;font:600 10px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.5);opacity:.6;pointer-events:none;user-select:none;z-index:2147483000;letter-spacing:.02em}</style>
+</body>
+</html>
